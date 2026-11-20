@@ -1314,9 +1314,32 @@ def not_found():
     return document("en", "/404.html", "Page not found, UTIBITS.", "This page does not exist on utibits.com.", body)
 
 
+def asset_version():
+    """A short fingerprint of the styles and the script, so browsers fetch them again after every change.
+    The imports inside site.css carry it too, since browsers keep those files separately."""
+    import hashlib
+    css_dir = ROOT / "assets" / "css"
+    parts = hashlib.sha1()
+    for f in sorted(css_dir.glob("*.css")) + [ROOT / "assets" / "js" / "site.js"]:
+        if f.name != "site.css":
+            parts.update(f.read_bytes())
+    tag = parts.hexdigest()[:8]
+    site = css_dir / "site.css"
+    text = re.sub(r'@import url\("\./([a-z]+\.css)(\?v=[0-9a-f]+)?"\);', lambda m: f'@import url("./{m.group(1)}?v={tag}");', site.read_text())
+    site.write_text(text)
+    whole = hashlib.sha1(tag.encode() + re.sub(r"\?v=[0-9a-f]+", "", text).encode())
+    return whole.hexdigest()[:8]
+
+
+VERSION = "0"
+
+
 def finish(path, html):
-    """Typographic apostrophes in text, and asset paths relative to the page (the 404 keeps root paths)."""
+    """Typographic apostrophes in text, versioned styles and script, and asset paths relative to the
+    page (the 404 keeps root paths)."""
     html = re.sub(r">([^<]+)<", lambda m: ">" + m.group(1).replace("'", "’") + "<", html)
+    html = html.replace('/assets/css/site.css"', f'/assets/css/site.css?v={VERSION}"')
+    html = html.replace('/assets/js/site.js"', f'/assets/js/site.js?v={VERSION}"')
     if path != "/404.html":
         depth = len([s for s in path.split("/") if s])
         html = html.replace('"/assets/', '"' + "../" * depth + "assets/")
@@ -1331,6 +1354,8 @@ def write(path, html):
 
 
 def main():
+    global VERSION
+    VERSION = asset_version()
     pages = []
     for lang in ("en", "it"):
         for build in (home, products, about, contact, justone, privacy, terms, support):

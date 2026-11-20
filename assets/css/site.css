@@ -6,10 +6,10 @@
 /* Hallmark · waive 65 · paper #FAF8F5 with the orange accent, display Sora · the palette and the faces are the UTIBITS. brand book (palette.md, tipografia.md), not a dealt default */
 /* Hallmark · waive 47b · .phone-frame draws a plain phone outline around a schematic feed · the brand book (immagini.md) asks for simple phone frames drawn in graphite, never a real device; the real captures of JustOne. sit lower on its page */
 /* Hallmark · waive 7b · brand.css sets --color-surface and --color-button-text to #FFFFFF · copied unchanged from the brand tokens; cards and button text follow the brand book */
-@import url("./brand.css");
-@import url("./tokens.css");
-@import url("./fonts.css");
-@import url("./base.css");
+@import url("./brand.css?v=a6f45f70");
+@import url("./tokens.css?v=a6f45f70");
+@import url("./fonts.css?v=a6f45f70");
+@import url("./base.css?v=a6f45f70");
 
 /* ------------------------------------------------------------ frame */
 body { font-size: var(--text-md); line-height: 1.6; }
