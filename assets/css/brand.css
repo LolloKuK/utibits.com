@@ -1,0 +1,125 @@
+/* UTIBITS. design tokens v1 · 18/11/2026
+   Tema chiaro di base; tema scuro con prefers-color-scheme oppure con data-theme="dark". */
+:root {
+  color-scheme: light dark;
+  --color-bg: #FAF8F5;
+  --color-surface: #FFFFFF;
+  --color-surface-sunken: #F3EFE9;
+  --color-border: #E7E2DA;
+  --color-border-strong: #8F887E;
+  --color-text: #262421;
+  --color-text-secondary: #6B655D;
+  --color-text-tertiary: #756E65;
+  --color-accent: #E8600A;
+  --color-accent-text: #B54B08;
+  --color-button-bg: #262421;
+  --color-button-text: #FFFFFF;
+  --color-success: #2F7A4A;
+  --color-warning: #9A6400;
+  --color-error: #B42318;
+  --color-info: #2D5FA8;
+  --color-brand-accent: #E8600A;
+  --graphite-gradient: linear-gradient(180deg, #33302D 0%, #262421 100%);
+  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
+  --font-text: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-display-size: 3rem;
+  --text-display-line: 3.5rem;
+  --text-display-weight: 600;
+  --text-h1-size: 2.25rem;
+  --text-h1-line: 2.75rem;
+  --text-h1-weight: 600;
+  --text-h2-size: 1.75rem;
+  --text-h2-line: 2.25rem;
+  --text-h2-weight: 600;
+  --text-h3-size: 1.375rem;
+  --text-h3-line: 1.875rem;
+  --text-h3-weight: 500;
+  --text-title-size: 1.125rem;
+  --text-title-line: 1.625rem;
+  --text-title-weight: 600;
+  --text-body-size: 1rem;
+  --text-body-line: 1.5rem;
+  --text-body-weight: 400;
+  --text-body-sm-size: 0.875rem;
+  --text-body-sm-line: 1.25rem;
+  --text-body-sm-weight: 400;
+  --text-caption-size: 0.75rem;
+  --text-caption-line: 1rem;
+  --text-caption-weight: 500;
+  --text-mono-size: 0.875rem;
+  --text-mono-line: 1.25rem;
+  --text-mono-weight: 400;
+  --space-0: 0rem;
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-40: 2.5rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+  --space-80: 5rem;
+  --space-96: 6rem;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --radius-icon-tile: 22.92%;
+  --shadow-sm: 0 1px 2px rgba(38, 36, 33, 0.06);
+  --shadow-md: 0 4px 12px rgba(38, 36, 33, 0.08);
+  --motion-fast: 150ms;
+  --motion-base: 250ms;
+  --motion-easing: cubic-bezier(0.2, 0, 0, 1);
+  --container-max: 1200px;
+  --gutter: 24px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #262421;
+    --color-surface: #33302D;
+    --color-surface-sunken: #1E1C1A;
+    --color-border: #4A4642;
+    --color-border-strong: #86807A;
+    --color-text: #F2EFEA;
+    --color-text-secondary: #BDB6AB;
+    --color-text-tertiary: #A39C92;
+    --color-accent: #E8600A;
+    --color-accent-text: #F67B2C;
+    --color-button-bg: #F2EFEA;
+    --color-button-text: #262421;
+    --color-success: #6CC58E;
+    --color-warning: #E6B04A;
+    --color-error: #F2867A;
+    --color-info: #8DB4F0;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --color-bg: #262421;
+  --color-surface: #33302D;
+  --color-surface-sunken: #1E1C1A;
+  --color-border: #4A4642;
+  --color-border-strong: #86807A;
+  --color-text: #F2EFEA;
+  --color-text-secondary: #BDB6AB;
+  --color-text-tertiary: #A39C92;
+  --color-accent: #E8600A;
+  --color-accent-text: #F67B2C;
+  --color-button-bg: #F2EFEA;
+  --color-button-text: #262421;
+  --color-success: #6CC58E;
+  --color-warning: #E6B04A;
+  --color-error: #F2867A;
+  --color-info: #8DB4F0;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0ms; --motion-base: 0ms; }
+}

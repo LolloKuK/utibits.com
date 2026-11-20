@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://utibits.com">utibits.com</a> ·
-  <a href="https://utibits.com/justone/">JustOne.</a> ·
+  <a href="https://www.utibits.com">utibits.com</a> ·
+  <a href="https://www.utibits.com/justone/">JustOne.</a> ·
   <a href="mailto:bit@utibits.com">bit@utibits.com</a>
 </p>
 
@@ -14,12 +14,17 @@ The website of **UTIBITS.**, a small studio that makes simple, well-ordered digi
 
 ## What is here
 
-- `/` — the studio and its products
-- `/justone/` — JustOne., a browser extension: overview, `support/`, `privacy/`
+- `/`: the studio and its tools
+- `/justone/`: JustOne., a browser extension, with `support/`, `privacy/` and `terms/`
+- `/it/`: the same pages in Italian
 
 ## How it is built
 
-Plain HTML and CSS, published with GitHub Pages. No build step, no cookies, no analytics, nothing loaded from third parties.
+Plain HTML and CSS, published with GitHub Pages. No cookies, no analytics, nothing loaded from third parties: the fonts (Sora, Inter, JetBrains Mono, SIL Open Font License) are served from `assets/fonts/`.
+
+The pages are written by `tools/build.py` (Python 3, standard library only). After changing a text, run `python3 tools/build.py` and commit the regenerated HTML. `assets/css/brand.css` is the UTIBITS. design tokens, copied unchanged; `site.css` holds the page styles.
+
+To preview: `python3 -m http.server` in this folder, then open http://localhost:8000.
 
 ## License
 
