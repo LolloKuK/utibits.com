@@ -36,3 +36,36 @@
   --rule-hair: 1px; --shadow-card: var(--shadow-md);
   --tracking-display: -0.025em;
 }
+
+/* Product colours and the night band. JustOne. takes the studio orange (its icon gradient runs
+   #FE8521 to #F85D05); Punto. takes its terracotta (DECISIONI.md, 18/11/2026). One accent per picture. */
+:root {
+  --color-justone: var(--color-accent);
+  --color-justone-soft: color-mix(in srgb, var(--color-accent) 9%, var(--color-paper));
+  --color-punto: #BD5B3E;
+  --color-punto-soft: color-mix(in srgb, #BD5B3E 10%, var(--color-paper));
+  --color-night: #262421;
+  --color-night-2: #33302D;
+  --color-night-ink: #F2EFEA;
+  --color-night-ink-2: #BDB6AB;
+  --color-night-rule: #4A4642;
+  --shadow-lift: 0 22px 44px -22px rgb(38 36 33 / 0.32), 0 2px 6px rgb(38 36 33 / 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-punto: #D2694A;
+    --color-punto-soft: color-mix(in srgb, #D2694A 12%, var(--color-paper));
+    --color-justone-soft: color-mix(in srgb, var(--color-accent) 12%, var(--color-paper));
+    --color-night: #1E1C1A;
+    --color-night-2: #2C2926;
+    --shadow-lift: 0 22px 44px -22px rgb(0 0 0 / 0.7);
+  }
+}
+:root[data-theme="dark"] {
+  --color-punto: #D2694A;
+  --color-punto-soft: color-mix(in srgb, #D2694A 12%, var(--color-paper));
+  --color-justone-soft: color-mix(in srgb, var(--color-accent) 12%, var(--color-paper));
+  --color-night: #1E1C1A;
+  --color-night-2: #2C2926;
+  --shadow-lift: 0 22px 44px -22px rgb(0 0 0 / 0.7);
+}

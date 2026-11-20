@@ -30,34 +30,56 @@
 <link rel="preload" href="../../assets/fonts/sora/sora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/fonts/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/css/site.css">
+<script src="../../assets/js/site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
+<header class="site-header" data-header>
   <div class="container">
     <a class="brand" href="/" aria-label="Utibits, home"><picture><source srcset="../../assets/logo/logo-orizzontale-scuro.svg" media="(prefers-color-scheme: dark)"><img src="../../assets/logo/logo-orizzontale-chiaro.svg" alt="" width="174" height="26"></picture></a>
     <nav class="site-nav" aria-label="Main">
-      <ul><li><a href="/justone/">Overview</a></li><li><a href="/justone/support/">Support</a></li><li><a href="/justone/privacy/" aria-current="page">Privacy</a></li><li><a href="/justone/terms/">Terms</a></li><li><a href="/it/justone/privacy/" hreflang="it" lang="it">Italiano</a></li></ul>
+      <ul><li><a href="/products/" aria-current="true">Our products</a></li><li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li class="lang"><a href="/it/justone/privacy/" hreflang="it" lang="it">Italiano</a></li></ul>
     </nav>
   </div>
 </header>
-<main id="main" tabindex="-1">
-<article class="doc">
+<nav class="subnav" aria-label="JustOne.">
   <div class="container">
-<h1>Privacy</h1>
-<p class="updated">Last updated on November 20, 2026</p>
-<p class="intro">JustOne. is a UTIBITS. project. In short: <strong>we don’t collect any data about you.</strong> No accounts, no ads, no analytics, no tracking.</p>
+    <a class="subnav-name" href="/justone/"><img src="../../assets/images/justone-icon.svg" width="24" height="24" alt="">JustOne.</a>
+    <ul><li><a href="/justone/">Overview</a></li><li><a href="/justone/support/">Support</a></li><li><a href="/justone/privacy/" aria-current="page">Privacy</a></li><li><a href="/justone/terms/">Terms</a></li></ul>
+  </div>
+</nav>
+<main id="main" tabindex="-1">
+<section class="doc-hero" aria-labelledby="doc-title">
+  <div class="container">
+    <div>
+      <h1 id="doc-title">Privacy</h1>
+      <p class="updated">Last updated on November 20, 2026</p>
+      <p class="intro">JustOne. is a UTIBITS. project. In short: <strong>we don’t collect any data about you.</strong> No accounts, no ads, no analytics, no tracking.</p>
+    </div>
+    <div class="hero-art"><svg class="bits tile-art" viewBox="0 0 260 260" aria-hidden="true"><rect class="bit" x="10" y="10" width="72" height="72" rx="16" style="--x:-62px;--y:-1px;--r:23deg;--d:0ms"/><rect class="bit" x="94" y="10" width="72" height="72" rx="16" style="--x:57px;--y:-31px;--r:15deg;--d:60ms"/><rect class="bit" x="178" y="10" width="72" height="72" rx="16" style="--x:-3px;--y:-22px;--r:6deg;--d:120ms"/><rect class="bit" x="10" y="94" width="72" height="72" rx="16" style="--x:68px;--y:7px;--r:-26deg;--d:180ms"/><rect class="bit" x="10" y="178" width="72" height="72" rx="16" style="--x:-76px;--y:-51px;--r:30deg;--d:240ms"/><rect class="bit" x="178" y="178" width="72" height="72" rx="16" style="--x:-17px;--y:51px;--r:30deg;--d:300ms"/><rect class="key bit-ink" x="94" y="94" width="72" height="72" rx="16" style="--x:0px;--y:30px;--r:0deg;--d:420ms"/><g class="key-icon" transform="translate(106 106) scale(2)"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g><rect class="bit-dot" x="196" y="214" width="34" height="34" rx="6" style="--d:900ms"/></svg></div>
+  </div>
+</section>
 
-<h2>What stays on your device</h2>
+<section class="summary-wrap" aria-labelledby="short-title">
+  <div class="container">
+    <h2 id="short-title">In short</h2>
+    <ul class="summary"><li data-reveal style="--i:0"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><strong>No data collected</strong><span>No accounts, no ads, no analytics, no tracking.</span></li><li data-reveal style="--i:1"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><strong>It stays on your device</strong><span>Settings and counts live in your browser, nowhere else.</span></li><li data-reveal style="--i:2"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></span><strong>Remove it, and it is gone</strong><span>Uninstalling JustOne. deletes what it kept.</span></li></ul>
+  </div>
+</section>
+
+<div class="container doc-layout">
+  <nav class="toc" aria-labelledby="toc-title" data-toc><p id="toc-title">On this page</p><ol><li><a href="#what-stays-on-your-device"><span class="num">01</span><span>What stays on your device</span></a></li><li><a href="#pages-the-extension-reads"><span class="num">02</span><span>Pages the extension reads</span></a></li><li><a href="#permissions"><span class="num">03</span><span>Permissions</span></a></li><li><a href="#what-we-don-t-do"><span class="num">04</span><span>What we don’t do</span></a></li><li><a href="#the-store-you-downloaded-justone-from"><span class="num">05</span><span>The store you downloaded JustOne. from</span></a></li><li><a href="#deleting-your-data"><span class="num">06</span><span>Deleting your data</span></a></li><li><a href="#children"><span class="num">07</span><span>Children</span></a></li><li><a href="#this-website"><span class="num">08</span><span>This website</span></a></li><li><a href="#changes"><span class="num">09</span><span>Changes</span></a></li><li><a href="#contact"><span class="num">10</span><span>Contact</span></a></li></ol></nav>
+  <article class="doc-body">
+<h2 id="what-stays-on-your-device">What stays on your device</h2>
 <p>JustOne. only stores what it needs to work: your settings (the sites it guards, how it reacts, your message, the unlock limits, strict mode and your best streak), the unlocks you used today, and how many scroll attempts it blocked each day on each site, for the last 30 days. No video, address or content is recorded.</p>
 <p>This data stays in your browser. We don’t receive it, we can’t see it and we don’t share it with anyone.</p>
 <p>If you have turned on sync in your browser, your settings may be copied to your other devices through that service, under its own terms. We have no access to that data.</p>
 <p>During an unlock “for N videos”, JustOne. keeps the identifiers of the videos you reached (for example the ID of a YouTube video), on your device only, to tell new videos from ones you already saw. They are deleted when the unlock ends, or at the end of the day.</p>
 
-<h2>Pages the extension reads</h2>
+<h2 id="pages-the-extension-reads">Pages the extension reads</h2>
 <p>To work, JustOne. acts on pages of YouTube, Instagram, TikTok and Facebook. It reads the address of the page and finds the video on screen, to know whether you are on a short-video feed. The content of these pages is processed only on your device and is never sent to us or anyone else.</p>
 
-<h2>Permissions</h2>
+<h2 id="permissions">Permissions</h2>
 <table>
 <thead><tr><th scope="col">Permission</th><th scope="col">Why it’s needed</th></tr></thead>
 <tbody>
@@ -68,41 +90,48 @@
 </tbody>
 </table>
 
-<h2>What we don’t do</h2>
+<h2 id="what-we-don-t-do">What we don’t do</h2>
 <ul>
 <li>We don’t sell, rent or share data.</li>
 <li>We don’t use ads or tracking tools, and JustOne. makes no network requests.</li>
 <li>We don’t build profiles or make automated decisions about you.</li>
 </ul>
 
-<h2>The store you downloaded JustOne. from</h2>
+<h2 id="the-store-you-downloaded-justone-from">The store you downloaded JustOne. from</h2>
 <p>The store you download the extension from may collect information about the download and how the extension runs (for example anonymous statistics or crash reports) under its own privacy policy. That data is handled by the store, not by us.</p>
 
-<h2>Deleting your data</h2>
+<h2 id="deleting-your-data">Deleting your data</h2>
 <p>You can delete everything at any time by removing JustOne. from your browser: since the data lives only on your device, it goes away with it. A copy synced by your browser follows that service: you can delete it together with your other sync data.</p>
 
-<h2>Children</h2>
+<h2 id="children">Children</h2>
 <p>JustOne. doesn’t collect data from anyone, so it doesn’t collect data from children or teenagers either.</p>
 
-<h2>This website</h2>
+<h2 id="this-website">This website</h2>
 <p>This website uses no cookies, no analytics and no content from third parties. The service that hosts it may keep technical logs of visits under its own policy.</p>
 
-<h2>Changes</h2>
+<h2 id="changes">Changes</h2>
 <p>If JustOne. ever changes how it handles data, we’ll update this page and the date at the top before the change takes effect. If the change involves data leaving your device, we’ll also tell you inside the extension.</p>
 
-<h2>Contact</h2>
+<h2 id="contact">Contact</h2>
 <p>For any privacy question: <a href="mailto:privacy@utibits.com">privacy@utibits.com</a>.</p>
-  </div>
-</article>
+  </article>
+</div>
 </main>
 <footer class="site-footer">
   <div class="container">
-    <div class="footer-brand">
-      <a class="brand" href="/" aria-label="Utibits, home"><picture><source srcset="../../assets/logo/logo-orizzontale-scuro.svg" media="(prefers-color-scheme: dark)"><img src="../../assets/logo/logo-orizzontale-chiaro.svg" alt="" width="174" height="26"></picture></a>
-      <p>Useful bits. Nothing more.<br>Simple tools for an ordered life.</p>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="Utibits, home"><picture><source srcset="../../assets/logo/logo-orizzontale-scuro.svg" media="(prefers-color-scheme: dark)"><img src="../../assets/logo/logo-orizzontale-chiaro.svg" alt="" width="174" height="26"></picture></a>
+        <p class="footer-tagline">Useful bits. Nothing more.</p>
+        <p>Simple tools for an ordered life.</p>
+      </div>
+      <nav class="footer-cols" aria-label="Footer">
+        <div><h2>Products</h2><ul><li><a href="/justone/">JustOne.</a></li><li><span class="muted">Punto., coming soon</span></li><li><a href="/products/">All products</a></li></ul></div>
+        <div><h2>Studio</h2><ul><li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li><a href="mailto:bit@utibits.com">bit@utibits.com</a></li></ul></div>
+        <div><h2>JustOne.</h2><ul><li><a href="/justone/support/">Support</a></li><li><a href="/justone/privacy/">Privacy</a></li><li><a href="/justone/terms/">Terms</a></li></ul></div>
+      </nav>
     </div>
-    <ul class="footer-links" aria-label="Footer"><li><a href="/justone/">JustOne.</a></li><li><a href="/justone/support/">Support</a></li><li><a href="/justone/privacy/">Privacy</a></li><li><a href="/justone/terms/">Terms</a></li><li><a href="/it/justone/privacy/">Italiano</a></li></ul>
-    <div class="fineprint"><span>A UTIBITS. project.</span><span>© 2026 UTIBITS.</span></div>
+    <div class="fineprint"><span>A UTIBITS. project.</span><a href="/it/justone/privacy/" hreflang="it" lang="it">Italiano</a><span class="brand-name">© 2026 UTIBITS.</span></div>
   </div>
 </footer>
 </body>

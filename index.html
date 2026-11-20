@@ -30,96 +30,130 @@
 <link rel="preload" href="assets/fonts/sora/sora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
+<header class="site-header" data-header>
   <div class="container">
     <a class="brand" href="/" aria-label="Utibits, home"><picture><source srcset="assets/logo/logo-orizzontale-scuro.svg" media="(prefers-color-scheme: dark)"><img src="assets/logo/logo-orizzontale-chiaro.svg" alt="" width="174" height="26"></picture></a>
     <nav class="site-nav" aria-label="Main">
-      <ul><li><a href="/justone/">JustOne.</a></li><li><a href="/#principles">Principles</a></li><li><a href="/#contact">Contact</a></li><li><a href="/it/" hreflang="it" lang="it">Italiano</a></li></ul>
+      <ul><li><a href="/products/">Our products</a></li><li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li class="lang"><a href="/it/" hreflang="it" lang="it">Italiano</a></li></ul>
     </nav>
   </div>
 </header>
 <main id="main" tabindex="-1">
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero tall" aria-labelledby="hero-title">
   <div class="container">
     <div class="hero-text">
       <h1 class="display" id="hero-title">Useful bits. Nothing more.</h1>
       <p class="lede">Simple tools for an ordered life, with no ads and no tracking.</p>
       <div class="actions">
-        <a class="button" href="/justone/">Meet JustOne.</a>
-        <a class="button secondary" href="#principles">Our seven rules</a>
+        <a class="button" href="/products/">Meet our products</a>
+        <a class="button secondary" href="/about/">About us</a>
       </div>
     </div>
-    <figure class="well">
-      <img src="assets/images/justone-popup.png" width="800" height="1076" alt="" fetchpriority="high">
-      <figcaption>JustOne., our first tool: one video, then it stops you.</figcaption>
-    </figure>
+    <div class="hero-art"><svg class="bits" viewBox="0 0 360 360" aria-hidden="true"><rect class="bit" x="16" y="16" width="56" height="56" rx="12" style="--x:116px;--y:18px;--r:45deg;--d:463ms"/><rect class="bit-ink" x="84" y="16" width="56" height="56" rx="12" style="--x:90px;--y:80px;--r:-22deg;--d:700ms"/><rect class="bit" x="152" y="16" width="56" height="56" rx="12" style="--x:92px;--y:23px;--r:-23deg;--d:189ms"/><rect class="bit-ink" x="220" y="16" width="56" height="56" rx="12" style="--x:-122px;--y:8px;--r:7deg;--d:1240ms"/><rect class="bit" x="288" y="16" width="56" height="56" rx="12" style="--x:-124px;--y:55px;--r:-60deg;--d:145ms"/><rect class="bit" x="16" y="84" width="56" height="56" rx="12" style="--x:61px;--y:114px;--r:-30deg;--d:405ms"/><rect class="bit-ink" x="84" y="84" width="56" height="56" rx="12" style="--x:149px;--y:-213px;--r:65deg;--d:790ms"/><rect class="bit" x="152" y="84" width="56" height="56" rx="12" style="--x:-140px;--y:-202px;--r:-22deg;--d:64ms"/><rect class="bit-ink" x="220" y="84" width="56" height="56" rx="12" style="--x:-47px;--y:87px;--r:-63deg;--d:1330ms"/><rect class="bit" x="288" y="84" width="56" height="56" rx="12" style="--x:-3px;--y:5px;--r:-20deg;--d:475ms"/><rect class="bit" x="16" y="152" width="56" height="56" rx="12" style="--x:157px;--y:-70px;--r:57deg;--d:239ms"/><rect class="bit-ink" x="84" y="152" width="56" height="56" rx="12" style="--x:-168px;--y:119px;--r:-49deg;--d:880ms"/><rect class="bit" x="152" y="152" width="56" height="56" rx="12" style="--x:165px;--y:-78px;--r:34deg;--d:468ms"/><rect class="bit-ink" x="220" y="152" width="56" height="56" rx="12" style="--x:112px;--y:-178px;--r:-5deg;--d:1420ms"/><rect class="bit" x="288" y="152" width="56" height="56" rx="12" style="--x:-53px;--y:42px;--r:3deg;--d:322ms"/><rect class="bit" x="16" y="220" width="56" height="56" rx="12" style="--x:-135px;--y:68px;--r:-43deg;--d:30ms"/><rect class="bit-ink" x="84" y="220" width="56" height="56" rx="12" style="--x:35px;--y:-165px;--r:4deg;--d:970ms"/><rect class="bit" x="152" y="220" width="56" height="56" rx="12" style="--x:-136px;--y:-212px;--r:-70deg;--d:395ms"/><rect class="bit" x="220" y="220" width="56" height="56" rx="12" style="--x:-63px;--y:-194px;--r:50deg;--d:218ms"/><rect class="bit" x="288" y="220" width="56" height="56" rx="12" style="--x:33px;--y:-6px;--r:-52deg;--d:384ms"/><rect class="bit" x="16" y="288" width="56" height="56" rx="12" style="--x:-32px;--y:-48px;--r:-48deg;--d:203ms"/><rect class="bit-ink" x="84" y="288" width="56" height="56" rx="12" style="--x:-11px;--y:-50px;--r:-67deg;--d:1060ms"/><rect class="bit-ink" x="152" y="288" width="56" height="56" rx="12" style="--x:39px;--y:-160px;--r:-36deg;--d:1150ms"/><rect class="bit-dot" x="220" y="288" width="56" height="56" rx="12" style="--x:-44px;--y:-169px;--r:-68deg;--d:1700ms"/><rect class="bit" x="288" y="288" width="56" height="56" rx="12" style="--x:68px;--y:29px;--r:-25deg;--d:61ms"/></svg></div>
   </div>
 </section>
 
-<section class="section" id="tools" aria-labelledby="tools-title">
+<section class="section" id="products" aria-labelledby="products-title">
   <div class="container">
-    <div class="section-intro">
-      <h2 class="section-head" id="tools-title">One tool out, one on the way</h2>
-      <p>Each tool covers one part of the day and does it well. They share the same rules, so once you know one, you know them all.</p>
+    <div class="section-intro" data-reveal>
+      <h2 class="section-head" id="products-title">Our products</h2>
+      <p>Each tool does one job well. They share the same rules, so once you know one, you know them all.</p>
     </div>
-    <div class="tools">
-      <article class="tool">
-        <div class="tool-head">
-          <img src="assets/images/justone-icon.svg" width="56" height="56" alt="">
-          <h3 class="title">JustOne.</h3>
+    <div class="cards-2">
+      <article class="card product-card justone" data-reveal style="--i:0">
+        <div class="art"><svg class="jo-art" viewBox="0 0 320 380" aria-hidden="true">
+<defs><clipPath id="jo-clip-card"><rect x="92" y="42" width="136" height="316" rx="16"/></clipPath></defs>
+<rect class="phone-frame" x="80" y="14" width="160" height="356" rx="30"/>
+<rect class="phone-notch" x="136" y="24" width="48" height="8" rx="4"/>
+<g clip-path="url(#jo-clip-card)"><g class="jo-feed">
+<rect class="jo-card" x="100" y="52" width="120" height="208" rx="14"/>
+<path class="jo-play" d="M150 136 L178 156 L150 176 Z"/>
+<rect class="jo-line" x="112" y="228" width="70" height="8" rx="4"/><rect class="jo-line" x="112" y="242" width="46" height="8" rx="4"/>
+<rect class="jo-next" x="100" y="276" width="120" height="208" rx="14"/>
+<rect class="jo-lock" x="146" y="318" width="28" height="22" rx="5"/><path class="jo-lock" d="M151 318 v-6 a9 9 0 0 1 18 0 v6"/>
+</g></g>
+<rect class="jo-stop" x="100" y="265" width="120" height="6" rx="3"/>
+<path class="jo-hint" d="M276 250 v-60 M262 204 l14 -14 14 14"/>
+</svg></div>
+        <div class="body">
+          <div class="product-head"><img src="assets/images/justone-icon.svg" width="52" height="52" alt=""><h3 class="title">JustOne.</h3><ul class="tags"><li>Browser extension</li></ul></div>
+          <p class="tagline">Watch one. Not the next.</p>
+          <p>Lets you watch the Short, Reel or TikTok you opened, and stops the scroll to the next one.</p>
+          <div class="links"><a class="link" href="/justone/">Discover JustOne.</a></div>
         </div>
-        <p class="tagline">Watch one. Not the next.</p>
-        <p>A Chrome extension that lets you watch the Short, Reel or TikTok you opened, and stops you from scrolling to the next one.</p>
-        <div class="tool-links"><a class="link" href="/justone/">See how it works</a><a class="link" href="/justone/privacy/">Privacy</a></div>
       </article>
-      <article class="tool soon">
-        <div class="tool-head"><h3 class="title">Punto.</h3></div>
-        <p class="status">Coming soon</p>
-        <p>Habits, focus sessions and countdowns in one place. Every day is a dot.</p>
+      <article class="card product-card punto" data-reveal style="--i:1">
+        <div class="art"><svg class="pt-art" viewBox="0 0 320 340" aria-hidden="true">
+<rect class="pt-card" x="40" y="40" width="240" height="284" rx="24"/>
+<rect class="pt-line" x="62" y="68" width="92" height="12" rx="6"/><rect class="pt-line" x="62" y="88" width="58" height="10" rx="5"/>
+<circle class="pt-ring-track" cx="236" cy="88" r="22"/>
+<path class="pt-ring-arc" d="M236 66 a22 22 0 1 1 -21.3 27.5"/>
+<circle class="pt-day" cx="74" cy="156" r="9.5" style="--i:0"/><circle class="pt-day" cx="103" cy="156" r="9.5" style="--i:1"/><circle class="pt-day" cx="132" cy="156" r="9.5" style="--i:2"/><circle class="pt-empty" cx="161" cy="156" r="9"/><circle class="pt-day" cx="190" cy="156" r="9.5" style="--i:3"/><circle class="pt-day" cx="219" cy="156" r="9.5" style="--i:4"/><circle class="pt-day" cx="248" cy="156" r="9.5" style="--i:5"/><circle class="pt-day" cx="74" cy="185" r="9.5" style="--i:6"/><circle class="pt-day" cx="103" cy="185" r="9.5" style="--i:7"/><circle class="pt-empty" cx="132" cy="185" r="9"/><circle class="pt-day" cx="161" cy="185" r="9.5" style="--i:8"/><circle class="pt-day" cx="190" cy="185" r="9.5" style="--i:9"/><circle class="pt-day" cx="219" cy="185" r="9.5" style="--i:10"/><circle class="pt-day" cx="248" cy="185" r="9.5" style="--i:11"/><circle class="pt-day" cx="74" cy="214" r="9.5" style="--i:12"/><circle class="pt-day" cx="103" cy="214" r="9.5" style="--i:13"/><circle class="pt-empty" cx="132" cy="214" r="9"/><circle class="pt-day" cx="161" cy="214" r="9.5" style="--i:14"/><circle class="pt-day" cx="190" cy="214" r="9.5" style="--i:15"/><circle class="pt-day" cx="219" cy="214" r="9.5" style="--i:16"/><circle class="pt-day" cx="248" cy="214" r="9.5" style="--i:17"/><circle class="pt-day" cx="74" cy="243" r="9.5" style="--i:18"/><circle class="pt-empty" cx="103" cy="243" r="9"/><circle class="pt-day" cx="132" cy="243" r="9.5" style="--i:19"/><circle class="pt-day" cx="161" cy="243" r="9.5" style="--i:20"/><circle class="pt-day" cx="190" cy="243" r="9.5" style="--i:21"/><circle class="pt-day pt-today" cx="219" cy="243" r="9.5" style="--i:22"/><circle class="pt-empty" cx="248" cy="243" r="9"/><circle class="pt-empty" cx="74" cy="272" r="9"/><circle class="pt-empty" cx="103" cy="272" r="9"/><circle class="pt-empty" cx="132" cy="272" r="9"/><circle class="pt-empty" cx="161" cy="272" r="9"/><circle class="pt-empty" cx="190" cy="272" r="9"/><circle class="pt-empty" cx="219" cy="272" r="9"/><circle class="pt-empty" cx="248" cy="272" r="9"/>
+</svg></div>
+        <div class="body">
+          <div class="product-head"><img src="assets/images/punto-icon.svg" width="52" height="52" alt=""><h3 class="title">Punto.</h3><ul class="tags"><li>In development</li></ul></div>
+          <p class="tagline">Every day is a dot.</p>
+          <p>Habits, focus sessions and countdowns in one place.</p>
+        </div>
       </article>
+    </div>
+    <div class="section-foot"><a class="button secondary" href="/products/">See all products</a></div>
+  </div>
+</section>
+
+<section class="section night" id="principles" aria-labelledby="rules-title">
+  <div class="container">
+    <div class="section-intro" data-reveal>
+      <h2 class="section-head" id="rules-title">Seven rules, in every tool</h2>
+      <p>We decide the rules once and apply them everywhere. Every tool has to pass all seven.</p>
+    </div>
+    <ol class="rule-chips"><li data-reveal style="--i:0"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg><span>Simple.</span><span class="num">01</span></li><li data-reveal style="--i:1"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Ordered.</span><span class="num">02</span></li><li data-reveal style="--i:2"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Respects your time.</span><span class="num">03</span></li><li data-reveal style="--i:3"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 7-7"/><path d="M15 8h5v5"/></svg><span>Helps you improve, never pushes.</span><span class="num">04</span></li><li data-reveal style="--i:4"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Your data stays yours.</span><span class="num">05</span></li><li data-reveal style="--i:5"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Honest.</span><span class="num">06</span></li><li data-reveal style="--i:6"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 19"/></svg><span>For everyone, built with its users.</span><span class="num">07</span></li><li class="more" data-reveal style="--i:7"><a class="link" href="/about/#principles">Read the seven rules</a></li></ol>
+  </div>
+</section>
+
+<section class="section" id="name" aria-labelledby="name-title">
+  <div class="container name-teaser">
+    <div class="copy" data-reveal>
+      <h2 class="section-head" id="name-title">Uti, to use. Bits, small pieces.</h2>
+      <p>Put together, our name says what we make: small tools, made to be used.</p>
+      <a class="link" href="/about/">Our story</a>
+    </div>
+    <div class="name-stack" aria-hidden="true">
+      <div class="row" data-reveal style="--i:1"><span class="name-word">UTI</span><span class="gloss">Latin for “to use”</span></div>
+      <div class="row" data-reveal style="--i:2"><span class="name-word">BITS<span class="dot" aria-hidden="true"></span></span><span class="gloss">small, useful pieces</span></div>
     </div>
   </div>
 </section>
 
-<section class="section band" id="principles" aria-labelledby="rules-title">
+<section class="cta-band" aria-labelledby="cta-title">
   <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="rules-title">Seven rules every tool follows</h2></div>
-    <ol class="rules"><li><h3 class="title">Simple.</h3><p>The least effort to get to the result, clear from the first use.</p></li><li><h3 class="title">Ordered.</h3><p>One part of the day per tool, everything it needs in one place.</p></li><li><h3 class="title">Respects your time.</h3><p>It helps you finish, then lets you go.</p></li><li><h3 class="title">Helps you improve, never pushes.</h3><p>Clear progress and small wins. No guilt, no pressure.</p></li><li><h3 class="title">Your data stays yours.</h3><p>On your device wherever possible. No tracking.</p></li><li><h3 class="title">Honest.</h3><p>No subscriptions, no ads, no hidden costs.</p></li><li><h3 class="title">For everyone, built with its users.</h3><p>Readable, usable from the keyboard, shaped by your feedback.</p></li></ol>
-  </div>
-</section>
-
-<section class="section" id="promises" aria-labelledby="promises-title">
-  <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="promises-title">What you can hold us to</h2></div>
-    <dl class="promises"><div><dt>Replies in a day or two</dt><dd>Every email gets a real answer.</dd></div><div><dt>Regular updates</dt><dd>Tools keep up with the sites and systems they run on.</dd></div><div><dt>Fast fixes</dt><dd>Serious problems come first.</dd></div><div><dt>No tracking</dt><dd>No analytics, no profiles, no ads.</dd></div><div><dt>Your data, exportable</dt><dd>Where a tool keeps your data, you can take it with you.</dd></div><div><dt>Notice before changes</dt><dd>We tell you before a price or a feature changes.</dd></div></dl>
-  </div>
-</section>
-
-<section class="section" id="about" aria-labelledby="about-title">
-  <div class="container maker">
-    <h2 class="statement" id="about-title">Uti, Latin for “to use”, and bits: small pieces that are useful.</h2>
-    <p>UTIBITS. was founded in November 2026 by Lorenzo Cuoco, who is also its developer. We make tools for the browser, the phone and the computer, one problem at a time.</p>
-  </div>
-</section>
-
-<section class="section band" id="contact" aria-labelledby="contact-title">
-  <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="contact-title">Write to us</h2></div>
-    <dl class="contacts"><div><dt>About the studio</dt><dd><a href="mailto:bit@utibits.com">bit@utibits.com</a></dd></div><div><dt>Help with a tool</dt><dd><a href="mailto:support@utibits.com">support@utibits.com</a></dd></div><div><dt>Ideas and feedback</dt><dd><a href="mailto:feedback@utibits.com">feedback@utibits.com</a></dd></div></dl>
+    <div class="cta-inner" data-reveal>
+      <svg class="corner" viewBox="0 0 92 92" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="9"/><rect x="52" y="0" width="40" height="40" rx="9"/><rect x="0" y="52" width="40" height="40" rx="9"/><rect class="bit-dot" x="58" y="58" width="28" height="28" rx="5"/></svg>
+      <div><h2 class="section-head" id="cta-title">A question, an idea, a problem to solve?</h2><p>Write to us. Every email gets a real answer, usually in a day or two.</p></div>
+      <a class="button" href="/contact/">Write to us</a>
+    </div>
   </div>
 </section>
 </main>
 <footer class="site-footer">
   <div class="container">
-    <div class="footer-brand">
-      <a class="brand" href="/" aria-label="Utibits, home"><picture><source srcset="assets/logo/logo-orizzontale-scuro.svg" media="(prefers-color-scheme: dark)"><img src="assets/logo/logo-orizzontale-chiaro.svg" alt="" width="174" height="26"></picture></a>
-      <p>Useful bits. Nothing more.<br>Simple tools for an ordered life.</p>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="Utibits, home"><picture><source srcset="assets/logo/logo-orizzontale-scuro.svg" media="(prefers-color-scheme: dark)"><img src="assets/logo/logo-orizzontale-chiaro.svg" alt="" width="174" height="26"></picture></a>
+        <p class="footer-tagline">Useful bits. Nothing more.</p>
+        <p>Simple tools for an ordered life.</p>
+      </div>
+      <nav class="footer-cols" aria-label="Footer">
+        <div><h2>Products</h2><ul><li><a href="/justone/">JustOne.</a></li><li><span class="muted">Punto., coming soon</span></li><li><a href="/products/">All products</a></li></ul></div>
+        <div><h2>Studio</h2><ul><li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li><a href="mailto:bit@utibits.com">bit@utibits.com</a></li></ul></div>
+        <div><h2>JustOne.</h2><ul><li><a href="/justone/support/">Support</a></li><li><a href="/justone/privacy/">Privacy</a></li><li><a href="/justone/terms/">Terms</a></li></ul></div>
+      </nav>
     </div>
-    <ul class="footer-links" aria-label="Footer"><li><a href="/justone/">JustOne.</a></li><li><a href="/justone/support/">Support</a></li><li><a href="/justone/privacy/">Privacy</a></li><li><a href="/justone/terms/">Terms</a></li><li><a href="/it/">Italiano</a></li></ul>
-    <div class="fineprint"><span>No cookies, no analytics.</span><span>© 2026 UTIBITS.</span></div>
+    <div class="fineprint"><span>No cookies, no analytics.</span><a href="/it/" hreflang="it" lang="it">Italiano</a><span class="brand-name">© 2026 UTIBITS.</span></div>
   </div>
 </footer>
 </body>

@@ -7,6 +7,7 @@ Texts follow the UTIBITS. voice (01-identita/identita.md): "we" for the studio, 
 reader, no emoji, no exclamation marks, no names of other companies except where needed to
 say where a product works.
 """
+import random
 import re
 from pathlib import Path
 
@@ -18,31 +19,49 @@ LOGO = (
     '<picture><source srcset="/assets/logo/logo-orizzontale-scuro.svg" media="(prefers-color-scheme: dark)">'
     '<img src="/assets/logo/logo-orizzontale-chiaro.svg" alt="" width="174" height="26"></picture>'
 )
+JUSTONE_ICON = "/assets/images/justone-icon.svg"
+PUNTO_ICON = "/assets/images/punto-icon.svg"
 
 UI = {
     "en": {
         "skip": "Skip to content",
         "home_label": "Utibits, home",
         "nav_label": "Main",
+        "nav": [("Our products", "/products/"), ("About us", "/about/"), ("Contact", "/contact/")],
         "lang_other": "Italiano",
         "lang_other_code": "it",
         "tagline": "Useful bits. Nothing more.",
         "descriptor": "Simple tools for an ordered life.",
         "no_cookies": "No cookies, no analytics.",
         "project": "A UTIBITS. project.",
-        "footer_label": "Footer",
+        "f_products": "Products", "f_studio": "Studio", "f_all": "All products", "f_soon": "Punto., coming soon",
+        "f_label": "Footer",
+        "sub": [("Overview", "/justone/"), ("Support", "/justone/support/"), ("Privacy", "/justone/privacy/"), ("Terms", "/justone/terms/")],
+        "toc": "On this page",
+        "in_short": "In short",
+        "cta_h": "A question, an idea, a problem to solve?",
+        "cta_p": "Write to us. Every email gets a real answer, usually in a day or two.",
+        "cta_b": "Write to us",
     },
     "it": {
         "skip": "Vai al contenuto",
         "home_label": "Utibits, pagina principale",
         "nav_label": "Principale",
+        "nav": [("I nostri prodotti", "/products/"), ("Chi siamo", "/about/"), ("Contatti", "/contact/")],
         "lang_other": "English",
         "lang_other_code": "en",
         "tagline": "Bit utili. Niente di più.",
         "descriptor": "Strumenti semplici per una vita più ordinata.",
         "no_cookies": "Niente cookie, niente statistiche.",
         "project": "Un progetto UTIBITS.",
-        "footer_label": "Piè di pagina",
+        "f_products": "Prodotti", "f_studio": "Studio", "f_all": "Tutti i prodotti", "f_soon": "Punto., in arrivo",
+        "f_label": "Piè di pagina",
+        "sub": [("Panoramica", "/justone/"), ("Supporto", "/justone/support/"), ("Privacy", "/justone/privacy/"), ("Termini", "/justone/terms/")],
+        "toc": "In questa pagina",
+        "in_short": "In breve",
+        "cta_h": "Una domanda, un'idea, un problema da risolvere?",
+        "cta_p": "Scrivici. Ogni email riceve una risposta vera, di solito in un giorno o due.",
+        "cta_b": "Scrivici",
     },
 }
 
@@ -58,68 +77,280 @@ def other_path(lang, path):
     return "/it" + path
 
 
-def nav_studio(lang):
-    p = prefix(lang)
-    t = {
-        "en": [("JustOne.", f"{p}/justone/"), ("Principles", f"{p}/#principles"), ("Contact", f"{p}/#contact")],
-        "it": [("JustOne.", f"{p}/justone/"), ("Principi", f"{p}/#principles"), ("Contatti", f"{p}/#contact")],
-    }[lang]
-    return t
+# ---------------------------------------------------------------- icons (24 px, 1.75 stroke, round)
+
+ICONS = {
+    "simple": '<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>',
+    "ordered": '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    "time": '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    "improve": '<path d="M4 17l5-5 4 3 7-7"/><path d="M15 8h5v5"/>',
+    "lock": '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    "honest": '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    "everyone": '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 19"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6 8.5-6"/>',
+    "help": '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5"/><path d="M12 16.5h.01"/>',
+    "idea": '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    "studio": '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 8v5a3 3 0 0 0 3 3"/><path d="M15 8v3"/><path d="M15 15.5h.01"/>',
+    "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    "mouse": '<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/>',
+    "touchpad": '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 15h18"/><path d="M12 15v4"/>',
+    "keys": '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M8 14h8"/>',
+    "swipe": '<path d="M12 20V5"/><path d="M7 10l5-5 5 5"/>',
+    "next": '<circle cx="12" cy="12" r="8"/><path d="M8.5 10.5L12 14l3.5-3.5"/>',
+    "auto": '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/>',
+    "block": '<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>',
+    "back": '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+    "message": '<path d="M4 5h16v11H9l-5 4z"/>',
+    "moon": '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    "flame": '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-9-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4-3 6a6 6 0 0 0 6 6z"/>',
+    "browser": '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><path d="M6.5 6.5h.01M9 6.5h.01"/>',
+    "phone": '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    "computer": '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    "web": '<circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4a12 12 0 0 1 0 16a12 12 0 0 1 0-16z"/>',
+    "doc": '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/>',
+    "device": '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6"/>',
+    "trash": '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/>',
+    "chart": '<path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/>',
+    "toggle": '<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="3"/>',
+    "law": '<path d="M12 4v16M6 20h12"/><path d="M5 8h14"/><path d="M5 8l-2.5 6a2.5 2.5 0 0 0 5 0z"/><path d="M19 8l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',
+}
 
 
-def nav_justone(lang):
-    p = prefix(lang)
-    return {
-        "en": [("Overview", f"{p}/justone/"), ("Support", f"{p}/justone/support/"), ("Privacy", f"{p}/justone/privacy/"), ("Terms", f"{p}/justone/terms/")],
-        "it": [("Panoramica", f"{p}/justone/"), ("Supporto", f"{p}/justone/support/"), ("Privacy", f"{p}/justone/privacy/"), ("Termini", f"{p}/justone/terms/")],
-    }[lang]
-
-
-def header(lang, path, nav):
-    ui = UI[lang]
-    items = []
-    for label, href in nav:
-        current = ' aria-current="page"' if href == path else ""
-        items.append(f'<li><a href="{href}"{current}>{label}</a></li>')
-    other = other_path(lang, path)
-    items.append(
-        f'<li><a href="{other}" hreflang="{ui["lang_other_code"]}" lang="{ui["lang_other_code"]}">{ui["lang_other"]}</a></li>'
+def icon(name, cls="icon"):
+    return (
+        f'<svg class="{cls}" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" '
+        f'stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</svg>'
     )
-    return f"""<a class="skip" href="#main">{ui["skip"]}</a>
-<header class="site-header">
+
+
+def tile(name):
+    return f'<span class="icon-tile">{icon(name)}</span>'
+
+
+# ---------------------------------------------------------------- illustrations
+
+def bits_hero():
+    """Twenty-five bits settle into the U of the symbol, then the orange dot drops in."""
+    s, g, o = 56, 12, 16
+    u_path = [(0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (4, 2), (0, 3), (1, 3), (2, 3)]
+    dot = (4, 3)
+    rnd = random.Random(11)
+    out = []
+    for r in range(5):
+        for c in range(5):
+            x, y = o + c * (s + g), o + r * (s + g)
+            if (r, c) == dot:
+                cls, d = "bit-dot", 1700
+            elif (r, c) in u_path:
+                cls, d = "bit-ink", 700 + u_path.index((r, c)) * 90
+            else:
+                cls, d = "bit", rnd.randint(0, 520)
+            dx, dy, rot = rnd.randint(-170, 170), rnd.randint(-220, 140), rnd.randint(-70, 70)
+            out.append(
+                f'<rect class="{cls}" x="{x}" y="{y}" width="{s}" height="{s}" rx="12" '
+                f'style="--x:{dx}px;--y:{dy}px;--r:{rot}deg;--d:{d}ms"/>'
+            )
+    return f'<svg class="bits" viewBox="0 0 360 360" aria-hidden="true">{"".join(out)}</svg>'
+
+
+def bits_shelf():
+    """Products page: the product icons on a shelf of bits, with empty places for the next ones."""
+    s, g, o = 96, 20, 12
+    rnd = random.Random(5)
+    out = []
+    cells = [(r, c) for r in range(3) for c in range(3)]
+    for i, (r, c) in enumerate(cells):
+        x, y = o + c * (s + g), o + r * (s + g)
+        dx, dy, rot = rnd.randint(-140, 140), rnd.randint(-180, 120), rnd.randint(-50, 50)
+        style = f'style="--x:{dx}px;--y:{dy}px;--r:{rot}deg;--d:{i * 70}ms"'
+        if (r, c) == (1, 0):
+            out.append(f'<image href="{JUSTONE_ICON}" x="{x}" y="{y}" width="{s}" height="{s}" {style}/>')
+        elif (r, c) == (1, 1):
+            out.append(f'<image href="{PUNTO_ICON}" x="{x}" y="{y}" width="{s}" height="{s}" {style}/>')
+        elif (r, c) in ((1, 2), (2, 1)):
+            out.append(f'<rect class="bit-empty" x="{x + 2}" y="{y + 2}" width="{s - 4}" height="{s - 4}" rx="22" {style}/>')
+        elif (r, c) == (2, 2):
+            out.append(f'<rect class="bit-dot" x="{x + 30}" y="{y + 30}" width="36" height="36" rx="6" style="--d:1200ms"/>')
+        else:
+            out.append(f'<rect class="bit" x="{x}" y="{y}" width="{s}" height="{s}" rx="22" {style}/>')
+    return f'<svg class="bits" viewBox="0 0 372 372" aria-hidden="true">{"".join(out)}</svg>'
+
+
+def justone_art(uid):
+    """A phone: the video you opened, the next one locked; the feed tries to move and springs back."""
+    return f"""<svg class="jo-art" viewBox="0 0 320 380" aria-hidden="true">
+<defs><clipPath id="jo-clip-{uid}"><rect x="92" y="42" width="136" height="316" rx="16"/></clipPath></defs>
+<rect class="phone-frame" x="80" y="14" width="160" height="356" rx="30"/>
+<rect class="phone-notch" x="136" y="24" width="48" height="8" rx="4"/>
+<g clip-path="url(#jo-clip-{uid})"><g class="jo-feed">
+<rect class="jo-card" x="100" y="52" width="120" height="208" rx="14"/>
+<path class="jo-play" d="M150 136 L178 156 L150 176 Z"/>
+<rect class="jo-line" x="112" y="228" width="70" height="8" rx="4"/><rect class="jo-line" x="112" y="242" width="46" height="8" rx="4"/>
+<rect class="jo-next" x="100" y="276" width="120" height="208" rx="14"/>
+<rect class="jo-lock" x="146" y="318" width="28" height="22" rx="5"/><path class="jo-lock" d="M151 318 v-6 a9 9 0 0 1 18 0 v6"/>
+</g></g>
+<rect class="jo-stop" x="100" y="265" width="120" height="6" rx="3"/>
+<path class="jo-hint" d="M276 250 v-60 M262 204 l14 -14 14 14"/>
+</svg>"""
+
+
+def punto_art():
+    """A month of dots: most days filled, today pulsing; a ring for a focus session."""
+    cols, rows = 7, 5
+    skip = {3, 9, 16, 22}
+    today = 26
+    dots = []
+    i = 0
+    for r in range(rows):
+        for c in range(cols):
+            n = r * cols + c
+            cx, cy = 74 + c * 29, 156 + r * 29
+            if n > today:
+                dots.append(f'<circle class="pt-empty" cx="{cx}" cy="{cy}" r="9"/>')
+            elif n in skip:
+                dots.append(f'<circle class="pt-empty" cx="{cx}" cy="{cy}" r="9"/>')
+            else:
+                cls = "pt-day pt-today" if n == today else "pt-day"
+                dots.append(f'<circle class="{cls}" cx="{cx}" cy="{cy}" r="9.5" style="--i:{i}"/>')
+                i += 1
+    return f"""<svg class="pt-art" viewBox="0 0 320 340" aria-hidden="true">
+<rect class="pt-card" x="40" y="40" width="240" height="284" rx="24"/>
+<rect class="pt-line" x="62" y="68" width="92" height="12" rx="6"/><rect class="pt-line" x="62" y="88" width="58" height="10" rx="5"/>
+<circle class="pt-ring-track" cx="236" cy="88" r="22"/>
+<path class="pt-ring-arc" d="M236 66 a22 22 0 1 1 -21.3 27.5"/>
+{"".join(dots)}
+</svg>"""
+
+
+def symbol_art():
+    """About: the UTIBITS. symbol draws itself on a faint grid."""
+    grid = "".join(f'<path class="sym-grid" d="M{x} 0V190"/>' for x in range(10, 200, 30))
+    grid += "".join(f'<path class="sym-grid" d="M0 {y}H192"/>' for y in range(10, 200, 30))
+    return f"""<svg class="sym" viewBox="0 0 192 190" aria-hidden="true">{grid}
+<path class="sym-stroke" pathLength="1" d="M58 46 V106 A38 38 0 0 0 96 144 H106"/>
+<path class="sym-stroke second" pathLength="1" d="M134 46 V116"/>
+<rect class="sym-dot" x="124" y="134" width="20" height="20" rx="3"/>
+</svg>"""
+
+
+def key_art(name):
+    """Documents and contact: tiles around one dark key tile with an icon, and the orange bit."""
+    rnd = random.Random(name)
+    out = []
+    pos = [(0, 0), (1, 0), (2, 0), (0, 1), (0, 2), (2, 2)]
+    for i, (c, r) in enumerate(pos):
+        x, y = 10 + c * 84, 10 + r * 84
+        dx, dy, rot = rnd.randint(-80, 80), rnd.randint(-80, 60), rnd.randint(-40, 40)
+        out.append(f'<rect class="bit" x="{x}" y="{y}" width="72" height="72" rx="16" style="--x:{dx}px;--y:{dy}px;--r:{rot}deg;--d:{i * 60}ms"/>')
+    out.append('<rect class="key bit-ink" x="94" y="94" width="72" height="72" rx="16" style="--x:0px;--y:30px;--r:0deg;--d:420ms"/>')
+    path = ICONS[name]
+    out.append(f'<g class="key-icon" transform="translate(106 106) scale(2)">{path}</g>')
+    out.append('<rect class="bit-dot" x="196" y="214" width="34" height="34" rx="6" style="--d:900ms"/>')
+    return f'<svg class="bits tile-art" viewBox="0 0 260 260" aria-hidden="true">{"".join(out)}</svg>'
+
+
+def mini_phone():
+    return ('<svg viewBox="0 0 48 76" aria-hidden="true"><rect class="mini-frame" x="1" y="1" width="46" height="74" rx="10"/>'
+            '<rect class="mini-video" x="7" y="8" width="34" height="38" rx="5"/><rect class="mini-next" x="7" y="52" width="34" height="18" rx="5"/></svg>')
+
+
+def corner_bits():
+    return ('<svg class="corner" viewBox="0 0 92 92" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="9"/>'
+            '<rect x="52" y="0" width="40" height="40" rx="9"/><rect x="0" y="52" width="40" height="40" rx="9"/>'
+            '<rect class="bit-dot" x="58" y="58" width="28" height="28" rx="5"/></svg>')
+
+
+# ---------------------------------------------------------------- page frame
+
+def header(lang, path, product=False):
+    ui = UI[lang]
+    p = prefix(lang)
+    items = []
+    for label, href in ui["nav"]:
+        href = p + href
+        if href == path:
+            cur = ' aria-current="page"'
+        elif href.endswith("/products/") and product:
+            cur = ' aria-current="true"'
+        else:
+            cur = ""
+        items.append(f'<li><a href="{href}"{cur}>{label}</a></li>')
+    items.append(
+        f'<li class="lang"><a href="{other_path(lang, path)}" hreflang="{ui["lang_other_code"]}" lang="{ui["lang_other_code"]}">{ui["lang_other"]}</a></li>'
+    )
+    sub = ""
+    if product:
+        subs = []
+        for label, href in ui["sub"]:
+            href = p + href
+            cur = ' aria-current="page"' if href == path else ""
+            subs.append(f'<li><a href="{href}"{cur}>{label}</a></li>')
+        sub = f"""
+<nav class="subnav" aria-label="JustOne.">
   <div class="container">
-    <a class="brand" href="{prefix(lang) or ""}/" aria-label="{ui["home_label"]}">{LOGO}</a>
+    <a class="subnav-name" href="{p}/justone/"><img src="{JUSTONE_ICON}" width="24" height="24" alt="">JustOne.</a>
+    <ul>{"".join(subs)}</ul>
+  </div>
+</nav>"""
+    return f"""<a class="skip" href="#main">{ui["skip"]}</a>
+<header class="site-header" data-header>
+  <div class="container">
+    <a class="brand" href="{p}/" aria-label="{ui["home_label"]}">{LOGO}</a>
     <nav class="site-nav" aria-label="{ui["nav_label"]}">
       <ul>{"".join(items)}</ul>
     </nav>
   </div>
-</header>"""
+</header>{sub}"""
 
 
 def footer(lang, path, product=False):
     ui = UI[lang]
     p = prefix(lang)
-    links = {
-        "en": [("JustOne.", f"{p}/justone/"), ("Support", f"{p}/justone/support/"), ("Privacy", f"{p}/justone/privacy/"), ("Terms", f"{p}/justone/terms/")],
-        "it": [("JustOne.", f"{p}/justone/"), ("Supporto", f"{p}/justone/support/"), ("Privacy", f"{p}/justone/privacy/"), ("Termini", f"{p}/justone/terms/")],
-    }[lang]
-    links.append((ui["lang_other"], other_path(lang, path)))
-    lis = "".join(f'<li><a href="{h}">{l}</a></li>' for l, h in links)
+    nav = dict((h, l) for l, h in ui["nav"])
+    sub = ui["sub"]
+    col1 = (f'<li><a href="{p}/justone/">JustOne.</a></li><li><span class="muted">{ui["f_soon"]}</span></li>'
+            f'<li><a href="{p}/products/">{ui["f_all"]}</a></li>')
+    col2 = (f'<li><a href="{p}/about/">{nav["/about/"]}</a></li><li><a href="{p}/contact/">{nav["/contact/"]}</a></li>'
+            '<li><a href="mailto:bit@utibits.com">bit@utibits.com</a></li>')
+    col3 = "".join(f'<li><a href="{p}{h}">{l}</a></li>' for l, h in sub[1:])
     left = ui["project"] if product else ui["no_cookies"]
     return f"""<footer class="site-footer">
   <div class="container">
-    <div class="footer-brand">
-      <a class="brand" href="{p}/" aria-label="{ui["home_label"]}">{LOGO}</a>
-      <p>{ui["tagline"]}<br>{ui["descriptor"]}</p>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="{p}/" aria-label="{ui["home_label"]}">{LOGO}</a>
+        <p class="footer-tagline">{ui["tagline"]}</p>
+        <p>{ui["descriptor"]}</p>
+      </div>
+      <nav class="footer-cols" aria-label="{ui["f_label"]}">
+        <div><h2>{ui["f_products"]}</h2><ul>{col1}</ul></div>
+        <div><h2>{ui["f_studio"]}</h2><ul>{col2}</ul></div>
+        <div><h2>JustOne.</h2><ul>{col3}</ul></div>
+      </nav>
     </div>
-    <ul class="footer-links" aria-label="{ui["footer_label"]}">{lis}</ul>
-    <div class="fineprint"><span>{left}</span><span>© 2026 UTIBITS.</span></div>
+    <div class="fineprint"><span>{left}</span><a href="{other_path(lang, path)}" hreflang="{ui["lang_other_code"]}" lang="{ui["lang_other_code"]}">{ui["lang_other"]}</a><span class="brand-name">© 2026 UTIBITS.</span></div>
   </div>
 </footer>"""
 
 
-def document(lang, path, title, description, body, nav, product=False):
+def cta_band(lang, h=None, para=None, button=None, href=None):
     ui = UI[lang]
+    h = h or ui["cta_h"]
+    para = para or ui["cta_p"]
+    button = button or ui["cta_b"]
+    href = href or f"{prefix(lang)}/contact/"
+    return f"""<section class="cta-band" aria-labelledby="cta-title">
+  <div class="container">
+    <div class="cta-inner" data-reveal>
+      {corner_bits()}
+      <div><h2 class="section-head" id="cta-title">{h}</h2><p>{para}</p></div>
+      <a class="button" href="{href}">{button}</a>
+    </div>
+  </div>
+</section>"""
+
+
+def document(lang, path, title, description, body, product=False):
     other = other_path(lang, path)
     en_path = path if lang == "en" else other
     it_path = path if lang == "it" else other
@@ -155,9 +386,10 @@ def document(lang, path, title, description, body, nav, product=False):
 <link rel="preload" href="/assets/fonts/sora/sora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
 </head>
 <body>
-{header(lang, path, nav)}
+{header(lang, path, product)}
 <main id="main" tabindex="-1">
 {body}
 </main>
@@ -167,7 +399,100 @@ def document(lang, path, title, description, body, nav, product=False):
 """
 
 
-# ---------------------------------------------------------------- studio home
+# ---------------------------------------------------------------- shared texts
+
+RULES = {
+    "en": [
+        ("simple", "Simple.", "The least effort to get to the result, clear from the first use.", "Can someone opening it for the first time tell what to do, with no explanation?"),
+        ("ordered", "Ordered.", "One part of the day per tool, and everything it needs in one place.", "Does this feature really belong to what the tool is for?"),
+        ("time", "Respects your time.", "A good tool helps you finish sooner, then lets you go.", "Does this help you, or does it only keep you here?"),
+        ("improve", "Helps you improve, never pushes.", "Clear progress and small wins. The goal is yours to reach.", "Does this encourage you, or put you under pressure?"),
+        ("lock", "Your data stays yours.", "On your device wherever possible. No tracking, no account unless it is needed.", "Does this data really need to leave the device, and did you choose it?"),
+        ("honest", "Honest.", "No subscriptions, no ads, no hidden costs.", "Do you know exactly what you get and what you pay?"),
+        ("everyone", "For everyone, built with its users.", "Readable, usable from the keyboard, and shaped by what you tell us.", "Can someone who uses only the keyboard use it? Did we listen?"),
+    ],
+    "it": [
+        ("simple", "Semplice.", "Il minimo sforzo per arrivare al risultato, chiaro dal primo utilizzo.", "Chi lo apre per la prima volta capisce cosa fare senza spiegazioni?"),
+        ("ordered", "Ordinato.", "Una parte della giornata per strumento, e tutto ciò che serve in un unico posto.", "Questa funzione serve davvero a ciò per cui esiste lo strumento?"),
+        ("time", "Rispetta il tuo tempo.", "Uno strumento riuscito ti fa finire prima, poi ti lascia libero.", "Questa scelta ti aiuta, o serve solo a farti restare?"),
+        ("improve", "Ti aiuta a migliorare, senza imporsi.", "Progressi chiari e piccole soddisfazioni. Il traguardo lo raggiungi tu.", "Questo elemento incoraggia, o mette pressione?"),
+        ("lock", "I tuoi dati restano tuoi.", "Sul tuo dispositivo, dove possibile. Nessun tracciamento, nessun account se non serve.", "Questo dato deve davvero uscire dal dispositivo, e lo hai scelto tu?"),
+        ("honest", "Onesto.", "Niente abbonamenti, niente pubblicità, niente costi nascosti.", "Sai esattamente cosa ottieni e cosa paghi?"),
+        ("everyone", "Per tutti, costruito con chi lo usa.", "Leggibile, usabile da tastiera e migliorato da ciò che ci racconti.", "Chi usa solo la tastiera riesce a usarlo? Abbiamo ascoltato?"),
+    ],
+}
+
+PROMISES = {
+    "en": [
+        ("Replies in a day or two", "Every email gets a real answer, from a person."),
+        ("Regular updates", "Tools keep up with the sites and systems they run on."),
+        ("Fast fixes", "Serious problems come first."),
+        ("No tracking", "No analytics, no profiles, no ads."),
+        ("Your data, exportable", "Where a tool keeps your data, you can take it with you."),
+        ("Notice before changes", "We tell you before a price or a feature changes."),
+    ],
+    "it": [
+        ("Risposte in un giorno o due", "Ogni email riceve una risposta vera, da una persona."),
+        ("Aggiornamenti regolari", "Gli strumenti seguono i siti e i sistemi su cui funzionano."),
+        ("Correzioni rapide", "I problemi gravi hanno la precedenza."),
+        ("Nessun tracciamento", "Niente statistiche, niente profili, niente pubblicità."),
+        ("I tuoi dati, esportabili", "Dove uno strumento conserva dati, puoi portarli con te."),
+        ("Avviso prima dei cambiamenti", "Ti avvisiamo prima di cambiare un prezzo o una funzione."),
+    ],
+}
+
+PRODUCTS = {
+    "en": {
+        "justone": dict(tags=["Browser extension", "Chrome", "Free"], line="Watch one. Not the next.",
+                        text="Lets you watch the Short, Reel or TikTok you opened, and stops the scroll to the next one.",
+                        cta="Discover JustOne."),
+        "punto": dict(tags=["App", "In development"], line="Every day is a dot.",
+                      text="Habits, focus sessions and countdowns in one place."),
+    },
+    "it": {
+        "justone": dict(tags=["Estensione per browser", "Chrome", "Gratis"], line="Guardane uno. Non il prossimo.",
+                        text="Ti lascia guardare lo Short, il Reel o il TikTok che hai aperto, e ferma lo scorrimento verso il successivo.",
+                        cta="Scopri JustOne."),
+        "punto": dict(tags=["App", "In sviluppo"], line="Ogni giorno è un punto.",
+                      text="Abitudini, sessioni di concentrazione e conti alla rovescia in un unico posto."),
+    },
+}
+
+
+def tags(items):
+    return '<ul class="tags">' + "".join(f"<li>{t}</li>" for t in items) + "</ul>"
+
+
+def product_cards(lang):
+    p = prefix(lang)
+    j, pt = PRODUCTS[lang]["justone"], PRODUCTS[lang]["punto"]
+    return f"""<div class="cards-2">
+      <article class="card product-card justone" data-reveal style="--i:0">
+        <div class="art">{justone_art("card")}</div>
+        <div class="body">
+          <div class="product-head"><img src="{JUSTONE_ICON}" width="52" height="52" alt=""><h3 class="title">JustOne.</h3>{tags(j["tags"][:1])}</div>
+          <p class="tagline">{j["line"]}</p>
+          <p>{j["text"]}</p>
+          <div class="links"><a class="link" href="{p}/justone/">{j["cta"]}</a></div>
+        </div>
+      </article>
+      <article class="card product-card punto" data-reveal style="--i:1">
+        <div class="art">{punto_art()}</div>
+        <div class="body">
+          <div class="product-head"><img src="{PUNTO_ICON}" width="52" height="52" alt=""><h3 class="title">Punto.</h3>{tags(pt["tags"][1:])}</div>
+          <p class="tagline">{pt["line"]}</p>
+          <p>{pt["text"]}</p>
+        </div>
+      </article>
+    </div>"""
+
+
+def name_word(text, dot=False):
+    d = '<span class="dot" aria-hidden="true"></span>' if dot else ""
+    return f'<span class="name-word">{text}{d}</span>'
+
+
+# ---------------------------------------------------------------- home
 
 def home(lang):
     p = prefix(lang)
@@ -177,38 +502,15 @@ def home(lang):
             desc="UTIBITS. makes simple, well-ordered digital tools for everyday life. No ads, no subscriptions, no tracking.",
             h1="Useful bits. Nothing more.",
             lede="Simple tools for an ordered life, with no ads and no tracking.",
-            cta="Meet JustOne.", cta2="Our seven rules",
-            fig="JustOne., our first tool: one video, then it stops you.",
-            tools_h="One tool out, one on the way",
-            tools_p="Each tool covers one part of the day and does it well. They share the same rules, so once you know one, you know them all.",
-            j_line="Watch one. Not the next.",
-            j_p="A Chrome extension that lets you watch the Short, Reel or TikTok you opened, and stops you from scrolling to the next one.",
-            j_l1="See how it works", j_l2="Privacy",
-            p_status="Coming soon",
-            p_p="Habits, focus sessions and countdowns in one place. Every day is a dot.",
-            rules_h="Seven rules every tool follows",
-            rules=[
-                ("Simple.", "The least effort to get to the result, clear from the first use."),
-                ("Ordered.", "One part of the day per tool, everything it needs in one place."),
-                ("Respects your time.", "It helps you finish, then lets you go."),
-                ("Helps you improve, never pushes.", "Clear progress and small wins. No guilt, no pressure."),
-                ("Your data stays yours.", "On your device wherever possible. No tracking."),
-                ("Honest.", "No subscriptions, no ads, no hidden costs."),
-                ("For everyone, built with its users.", "Readable, usable from the keyboard, shaped by your feedback."),
-            ],
-            prom_h="What you can hold us to",
-            promises=[
-                ("Replies in a day or two", "Every email gets a real answer."),
-                ("Regular updates", "Tools keep up with the sites and systems they run on."),
-                ("Fast fixes", "Serious problems come first."),
-                ("No tracking", "No analytics, no profiles, no ads."),
-                ("Your data, exportable", "Where a tool keeps your data, you can take it with you."),
-                ("Notice before changes", "We tell you before a price or a feature changes."),
-            ],
-            maker_statement="Uti, Latin for “to use”, and bits: small pieces that are useful.",
-            maker_p="UTIBITS. was founded in November 2026 by Lorenzo Cuoco, who is also its developer. We make tools for the browser, the phone and the computer, one problem at a time.",
-            contact_h="Write to us",
-            contacts=[("About the studio", "bit@utibits.com"), ("Help with a tool", "support@utibits.com"), ("Ideas and feedback", "feedback@utibits.com")],
+            cta="Meet our products", cta2="About us",
+            prod_h="Our products", prod_p="Each tool does one job well. They share the same rules, so once you know one, you know them all.",
+            prod_all="See all products",
+            rules_h="Seven rules, in every tool", rules_p="We decide the rules once and apply them everywhere. Every tool has to pass all seven.",
+            rules_link="Read the seven rules",
+            name_h="Uti, to use. Bits, small pieces.",
+            name_p="Put together, our name says what we make: small tools, made to be used.",
+            name_g1="Latin for “to use”", name_g2="small, useful pieces",
+            name_link="Our story",
         )
     else:
         t = dict(
@@ -216,113 +518,355 @@ def home(lang):
             desc="UTIBITS. crea strumenti digitali semplici e ordinati per la vita di tutti i giorni. Niente pubblicità, niente abbonamenti, niente tracciamento.",
             h1="Bit utili. Niente di più.",
             lede="Strumenti semplici per una vita più ordinata, senza pubblicità né tracciamento.",
-            cta="Scopri JustOne.", cta2="Le nostre sette regole",
-            fig="JustOne., il nostro primo strumento: un video, poi ti ferma.",
-            tools_h="Uno strumento pronto, uno in arrivo",
-            tools_p="Ogni strumento copre una parte della giornata e la fa bene. Seguono tutti le stesse regole: imparato uno, sai già usare gli altri.",
-            j_line="Guardane uno. Non il prossimo.",
-            j_p="Un'estensione per Chrome che ti lascia guardare lo Short, il Reel o il TikTok che hai aperto, e ti impedisce di passare al successivo.",
-            j_l1="Come funziona", j_l2="Privacy",
-            p_status="In arrivo",
-            p_p="Abitudini, sessioni di concentrazione e conti alla rovescia in un unico posto. Ogni giorno è un punto.",
-            rules_h="Sette regole per ogni strumento",
-            rules=[
-                ("Semplice.", "Il minimo sforzo per arrivare al risultato, chiaro dal primo utilizzo."),
-                ("Ordinato.", "Una parte della giornata per strumento, tutto ciò che serve in un posto."),
-                ("Rispetta il tuo tempo.", "Ti fa finire prima, poi ti lascia libero."),
-                ("Ti aiuta a migliorare, senza imporsi.", "Progressi chiari e piccole soddisfazioni. Niente sensi di colpa."),
-                ("I tuoi dati restano tuoi.", "Sul tuo dispositivo, dove possibile. Nessun tracciamento."),
-                ("Onesto.", "Niente abbonamenti, niente pubblicità, niente costi nascosti."),
-                ("Per tutti, costruito con chi lo usa.", "Leggibile, usabile da tastiera, migliorato dai tuoi feedback."),
-            ],
-            prom_h="Su cosa puoi contare",
-            promises=[
-                ("Risposte in un giorno o due", "Ogni email riceve una risposta vera."),
-                ("Aggiornamenti regolari", "Gli strumenti seguono i siti e i sistemi su cui funzionano."),
-                ("Correzioni rapide", "I problemi gravi hanno la precedenza."),
-                ("Nessun tracciamento", "Niente statistiche, niente profili, niente pubblicità."),
-                ("I tuoi dati, esportabili", "Dove uno strumento conserva dati, puoi portarli con te."),
-                ("Avviso prima dei cambiamenti", "Ti avvisiamo prima di cambiare un prezzo o una funzione."),
-            ],
-            maker_statement="Uti, dal latino “usare”, e bits: piccoli pezzi che servono.",
-            maker_p="UTIBITS. è stato fondato a novembre 2026 da Lorenzo Cuoco, che ne è anche lo sviluppatore. Facciamo strumenti per il browser, il telefono e il computer, un problema alla volta.",
-            contact_h="Scrivici",
-            contacts=[("Per lo studio", "bit@utibits.com"), ("Aiuto con uno strumento", "support@utibits.com"), ("Idee e suggerimenti", "feedback@utibits.com")],
+            cta="Scopri i nostri prodotti", cta2="Chi siamo",
+            prod_h="I nostri prodotti", prod_p="Ogni strumento fa bene una cosa sola. Seguono tutti le stesse regole: imparato uno, sai già usare gli altri.",
+            prod_all="Vedi tutti i prodotti",
+            rules_h="Sette regole, in ogni strumento", rules_p="Decidiamo le regole una volta e le applichiamo ovunque. Ogni strumento deve rispettarle tutte e sette.",
+            rules_link="Leggi le sette regole",
+            name_h="Uti, usare. Bits, piccoli pezzi.",
+            name_p="Messi insieme, il nostro nome dice cosa facciamo: piccoli strumenti, fatti per essere usati.",
+            name_g1="in latino, “usare”", name_g2="piccoli pezzi utili",
+            name_link="La nostra storia",
         )
-    rules = "".join(f'<li><h3 class="title">{n}</h3><p>{d}</p></li>' for n, d in t["rules"])
-    promises = "".join(f"<div><dt>{n}</dt><dd>{d}</dd></div>" for n, d in t["promises"])
-    contacts = "".join(f'<div><dt>{n}</dt><dd><a href="mailto:{m}">{m}</a></dd></div>' for n, m in t["contacts"])
+    chips = "".join(
+        f'<li data-reveal style="--i:{i}">{icon(k)}<span>{n}</span><span class="num">{i + 1:02d}</span></li>'
+        for i, (k, n, _, _) in enumerate(RULES[lang])
+    )
+    body = f"""<section class="hero tall" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="hero-text">
+      <h1 class="display" id="hero-title">{t["h1"]}</h1>
+      <p class="lede">{t["lede"]}</p>
+      <div class="actions">
+        <a class="button" href="{p}/products/">{t["cta"]}</a>
+        <a class="button secondary" href="{p}/about/">{t["cta2"]}</a>
+      </div>
+    </div>
+    <div class="hero-art">{bits_hero()}</div>
+  </div>
+</section>
+
+<section class="section" id="products" aria-labelledby="products-title">
+  <div class="container">
+    <div class="section-intro" data-reveal>
+      <h2 class="section-head" id="products-title">{t["prod_h"]}</h2>
+      <p>{t["prod_p"]}</p>
+    </div>
+    {product_cards(lang)}
+    <div class="section-foot"><a class="button secondary" href="{p}/products/">{t["prod_all"]}</a></div>
+  </div>
+</section>
+
+<section class="section night" id="principles" aria-labelledby="rules-title">
+  <div class="container">
+    <div class="section-intro" data-reveal>
+      <h2 class="section-head" id="rules-title">{t["rules_h"]}</h2>
+      <p>{t["rules_p"]}</p>
+    </div>
+    <ol class="rule-chips">{chips}<li class="more" data-reveal style="--i:7"><a class="link" href="{p}/about/#principles">{t["rules_link"]}</a></li></ol>
+  </div>
+</section>
+
+<section class="section" id="name" aria-labelledby="name-title">
+  <div class="container name-teaser">
+    <div class="copy" data-reveal>
+      <h2 class="section-head" id="name-title">{t["name_h"]}</h2>
+      <p>{t["name_p"]}</p>
+      <a class="link" href="{p}/about/">{t["name_link"]}</a>
+    </div>
+    <div class="name-stack" aria-hidden="true">
+      <div class="row" data-reveal style="--i:1">{name_word("UTI")}<span class="gloss">{t["name_g1"]}</span></div>
+      <div class="row" data-reveal style="--i:2">{name_word("BITS", dot=True)}<span class="gloss">{t["name_g2"]}</span></div>
+    </div>
+  </div>
+</section>
+
+{cta_band(lang)}"""
+    path = f"{p}/"
+    return path, document(lang, path, t["title"], t["desc"], body)
+
+
+# ---------------------------------------------------------------- products
+
+def products(lang):
+    p = prefix(lang)
+    j, pt = PRODUCTS[lang]["justone"], PRODUCTS[lang]["punto"]
+    if lang == "en":
+        t = dict(
+            title="Our products, UTIBITS.", desc="The tools made by UTIBITS.: JustOne., a browser extension that stops endless short videos, and Punto., an app in development.",
+            h1="Our products", lede="Each one does one job well, and all follow the same rules.",
+            j_p="JustOne. lets you watch the short video you opened, and stops the scroll to the next one. It works on YouTube Shorts, Instagram Reels, TikTok and Facebook Reels.",
+            j_checks=["Wheel, touchpad, keys, swipe and autoscroll, all stopped", "Loosening the rules waits until midnight", "Nothing leaves your browser"],
+            j_links=[("Support", "/justone/support/"), ("Privacy", "/justone/privacy/")],
+            pt_p="Punto. brings habits, focus sessions and countdowns into one place, and turns every day into a dot. We will share more when it is ready.",
+            pt_checks=["Habits, focus sessions and countdowns", "Every day is a dot"],
+            plat_h="Where our tools live", plat_p="Each tool goes where it is needed. One at a time.",
+            plats=[("browser", "Browser extensions", "JustOne. is the first."), ("phone", "Phone and tablet apps", "Punto. is the first, in development."),
+                   ("computer", "Computer programs", "Planned."), ("web", "Sites and web apps", "Planned.")],
+            cta_h="A problem a tool could solve?", cta_p="Tell us about it. When no tool really solves a problem, we build one that does, and share it.",
+            cta_b="Share an idea",
+        )
+    else:
+        t = dict(
+            title="I nostri prodotti, UTIBITS.", desc="Gli strumenti di UTIBITS.: JustOne., l'estensione che ferma i video brevi senza fine, e Punto., un'app in sviluppo.",
+            h1="I nostri prodotti", lede="Ognuno fa bene una cosa sola, e tutti seguono le stesse regole.",
+            j_p="JustOne. ti lascia guardare il video breve che hai aperto, e ferma lo scorrimento verso il successivo. Funziona su YouTube Shorts, Instagram Reels, TikTok e Facebook Reels.",
+            j_checks=["Rotella, touchpad, tasti, swipe e scorrimento automatico, tutti fermati", "Allentare le regole aspetta la mezzanotte", "Niente esce dal tuo browser"],
+            j_links=[("Supporto", "/justone/support/"), ("Privacy", "/justone/privacy/")],
+            pt_p="Punto. riunisce abitudini, sessioni di concentrazione e conti alla rovescia in un unico posto, e trasforma ogni giorno in un punto. Ne racconteremo di più quando sarà pronto.",
+            pt_checks=["Abitudini, concentrazione e conti alla rovescia", "Ogni giorno è un punto"],
+            plat_h="Dove vivono i nostri strumenti", plat_p="Ogni strumento va dove serve. Uno alla volta.",
+            plats=[("browser", "Estensioni per il browser", "JustOne. è la prima."), ("phone", "App per telefono e tablet", "Punto. è la prima, in sviluppo."),
+                   ("computer", "Programmi per computer", "In programma."), ("web", "Siti e web app", "In programma.")],
+            cta_h="Un problema che uno strumento potrebbe risolvere?", cta_p="Raccontacelo. Quando nessuno strumento risolve davvero un problema, ne costruiamo uno che lo fa, e lo condividiamo.",
+            cta_b="Proponi un'idea",
+        )
+    checks = lambda items: '<ul class="checks">' + "".join(f"<li>{icon('check')}<span>{c}</span></li>" for c in items) + "</ul>"
+    jl = "".join(f'<a class="link" href="{p}{h}">{l}</a>' for l, h in t["j_links"])
+    plats = "".join(
+        f'<li data-reveal style="--i:{i}">{icon(k)}<strong>{n}</strong><span>{d}</span></li>' for i, (k, n, d) in enumerate(t["plats"])
+    )
     body = f"""<section class="hero" aria-labelledby="hero-title">
   <div class="container">
     <div class="hero-text">
       <h1 class="display" id="hero-title">{t["h1"]}</h1>
       <p class="lede">{t["lede"]}</p>
       <div class="actions">
-        <a class="button" href="{p}/justone/">{t["cta"]}</a>
-        <a class="button secondary" href="#principles">{t["cta2"]}</a>
+        <a class="button" href="#justone">JustOne.</a>
+        <a class="button secondary" href="#punto">Punto.</a>
       </div>
     </div>
-    <figure class="well">
-      <img src="/assets/images/justone-popup.png" width="800" height="1076" alt="" fetchpriority="high">
-      <figcaption>{t["fig"]}</figcaption>
-    </figure>
+    <div class="hero-art">{bits_shelf()}</div>
   </div>
 </section>
 
-<section class="section" id="tools" aria-labelledby="tools-title">
+<section class="section" aria-label="{t["h1"]}">
   <div class="container">
-    <div class="section-intro">
-      <h2 class="section-head" id="tools-title">{t["tools_h"]}</h2>
-      <p>{t["tools_p"]}</p>
-    </div>
-    <div class="tools">
-      <article class="tool">
-        <div class="tool-head">
-          <img src="/assets/images/justone-icon.svg" width="56" height="56" alt="">
-          <h3 class="title">JustOne.</h3>
-        </div>
-        <p class="tagline">{t["j_line"]}</p>
+    <article class="product-row justone" id="justone">
+      <div class="art" data-reveal>{justone_art("row")}</div>
+      <div class="copy" data-reveal style="--i:1">
+        <div class="product-head"><img src="{JUSTONE_ICON}" width="52" height="52" alt=""><h2 class="title">JustOne.</h2></div>
+        {tags(j["tags"])}
+        <p class="tagline">{j["line"]}</p>
         <p>{t["j_p"]}</p>
-        <div class="tool-links"><a class="link" href="{p}/justone/">{t["j_l1"]}</a><a class="link" href="{p}/justone/privacy/">{t["j_l2"]}</a></div>
-      </article>
-      <article class="tool soon">
-        <div class="tool-head"><h3 class="title">Punto.</h3></div>
-        <p class="status">{t["p_status"]}</p>
-        <p>{t["p_p"]}</p>
-      </article>
-    </div>
+        {checks(t["j_checks"])}
+        <div class="actions"><a class="button" href="{p}/justone/">{j["cta"]}</a><div class="links">{jl}</div></div>
+      </div>
+    </article>
+    <article class="product-row punto flip" id="punto">
+      <div class="art" data-reveal>{punto_art()}</div>
+      <div class="copy" data-reveal style="--i:1">
+        <div class="product-head"><img src="{PUNTO_ICON}" width="52" height="52" alt=""><h2 class="title">Punto.</h2></div>
+        {tags(pt["tags"])}
+        <p class="tagline">{pt["line"]}</p>
+        <p>{t["pt_p"]}</p>
+        {checks(t["pt_checks"])}
+      </div>
+    </article>
   </div>
 </section>
 
-<section class="section band" id="principles" aria-labelledby="rules-title">
+<section class="section night" aria-labelledby="plat-title">
   <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="rules-title">{t["rules_h"]}</h2></div>
-    <ol class="rules">{rules}</ol>
+    <div class="section-intro" data-reveal>
+      <h2 class="section-head" id="plat-title">{t["plat_h"]}</h2>
+      <p>{t["plat_p"]}</p>
+    </div>
+    <ul class="platforms">{plats}</ul>
+  </div>
+</section>
+
+{cta_band(lang, t["cta_h"], t["cta_p"], t["cta_b"], "mailto:feedback@utibits.com")}"""
+    path = f"{p}/products/"
+    return path, document(lang, path, t["title"], t["desc"], body)
+
+
+# ---------------------------------------------------------------- about
+
+def about(lang):
+    p = prefix(lang)
+    if lang == "en":
+        t = dict(
+            title="About us, UTIBITS.", desc="Who we are: UTIBITS., a small studio founded in November 2026 by Lorenzo Cuoco. Our name, our idea and the seven rules every tool follows.",
+            h1="A home for small, useful tools.", lede="We make simple tools that solve everyday problems with minimal effort.",
+            cta="Our seven rules", cta2="Write to us",
+            name_h="What our name means",
+            parts=[("UTI", False, "<strong>uti</strong> is Latin for “to use”. It is where words like <em>useful</em> and <em>utility</em> come from."),
+                   ("BITS", False, "<strong>bits</strong> are small pieces. Each tool is one: small, focused on one job."),
+                   ("", True, "<strong>The full stop</strong> closes the name like a finished sentence: nothing extra after it. Our products carry it too.")],
+            name_sum="Put together: small tools, made to be used. Nothing more.",
+            idea_h="Why we started",
+            idea=["UTIBITS. gives a common home to different projects that share the same principles. Each tool solves a different problem, but they all follow the same rules: simplicity, order, and respect for your time and your data.",
+                  "Bringing them under one name gives you a clear point of reference: when a tool carries the UTIBITS. name, you already know what to expect, and you know you can count on it."],
+            quote="When a tool doesn't really solve a problem, we build one that does, and make it available to anyone with the same problem.",
+            mv=[("idea", "What we do", "Simple, well-ordered digital tools for everyday problems. Each one covers one area well, with no extra features to distract you. No subscriptions, no ads, no pushy notifications."),
+                ("improve", "Where we are going", "A collection of tools that belong together, that you recognise at first glance, and that show software can be useful, honest and pleasant without asking for your attention or your data.")],
+            rules_h="Seven rules, in every tool", rules_p="Every rule comes with a question. If the answer is no, the choice changes.",
+            prom_h="What you can count on", prom_p="Few promises, always kept.",
+            who_h="Who is behind it",
+            who="UTIBITS. was founded in November 2026 by Lorenzo Cuoco, who is also its developer.",
+            who_p="We are small on purpose: the same person who builds the tools reads your emails. Our answers are signed The UTIBITS. team.",
+        )
+    else:
+        t = dict(
+            title="Chi siamo, UTIBITS.", desc="Chi siamo: UTIBITS., un piccolo studio fondato a novembre 2026 da Lorenzo Cuoco. Il nostro nome, la nostra idea e le sette regole di ogni strumento.",
+            h1="Una casa per piccoli strumenti utili.", lede="Creiamo strumenti semplici che risolvono problemi di tutti i giorni con il minimo sforzo.",
+            cta="Le sette regole", cta2="Scrivici",
+            name_h="Cosa vuol dire il nostro nome",
+            parts=[("UTI", False, "<strong>uti</strong> in latino vuol dire “usare”. Da qui vengono parole come <em>utile</em> e <em>utilità</em>."),
+                   ("BITS", False, "<strong>bits</strong> sono piccoli pezzi. Ogni strumento è uno di questi: piccolo, dedicato a un compito solo."),
+                   ("", True, "<strong>Il punto finale</strong> chiude il nome come una frase compiuta: dopo, niente di superfluo. Lo portano anche i nostri prodotti.")],
+            name_sum="Messi insieme: piccoli strumenti, fatti per essere usati. Niente di più.",
+            idea_h="Perché siamo nati",
+            idea=["UTIBITS. dà una casa comune a progetti diversi che condividono gli stessi principi. Ogni strumento risolve un problema diverso, ma tutti seguono le stesse regole: semplicità, ordine, rispetto del tuo tempo e dei tuoi dati.",
+                  "Riunirli sotto un unico nome ti dà un riferimento chiaro: quando uno strumento porta la firma UTIBITS., sai già cosa aspettarti e sai di poterci contare."],
+            quote="Quando uno strumento non risolve davvero un problema, ne costruiamo uno che lo fa, e lo rendiamo disponibile a chiunque abbia lo stesso problema.",
+            mv=[("idea", "Cosa facciamo", "Strumenti digitali semplici e ordinati per i problemi di tutti i giorni. Ognuno copre bene un ambito, senza funzioni superflue che distraggono. Niente abbonamenti, niente pubblicità, niente notifiche invadenti."),
+                ("improve", "Dove vogliamo arrivare", "Una raccolta di strumenti coerenti tra loro, che si riconoscono al primo sguardo e che dimostrano che il software può essere utile, onesto e piacevole senza chiederti attenzione o dati.")],
+            rules_h="Sette regole, in ogni strumento", rules_p="Ogni regola ha una domanda di controllo. Se la risposta è no, la scelta si cambia.",
+            prom_h="Su cosa puoi contare", prom_p="Poche promesse, mantenute sempre.",
+            who_h="Chi c'è dietro",
+            who="UTIBITS. è stato fondato a novembre 2026 da Lorenzo Cuoco, che ne è anche lo sviluppatore.",
+            who_p="Siamo piccoli per scelta: chi costruisce gli strumenti è anche chi legge le tue email. Le nostre risposte sono firmate Il team UTIBITS.",
+        )
+    parts = ""
+    for i, (word, dot, gloss) in enumerate(t["parts"]):
+        cls = "name-part dot-part" if dot else "name-part"
+        parts += f'<div class="{cls}" data-reveal style="--i:{i}">{name_word(word, dot=dot) if word or dot else ""}<div class="rule-line"></div><p>{gloss}</p></div>'
+    mv = "".join(f'<article class="card" data-reveal style="--i:{i}">{tile(k)}<h3>{h}</h3><p>{d}</p></article>' for i, (k, h, d) in enumerate(t["mv"]))
+    rules = "".join(
+        f'<li data-reveal style="--i:{i % 3}"><div class="top">{icon(k)}<span class="num">{i + 1:02d}</span></div><h3>{n}</h3><p>{d}</p><p class="check">{q}</p></li>'
+        for i, (k, n, d, q) in enumerate(RULES[lang])
+    )
+    proms = "".join(f'<li data-reveal style="--i:{i % 3}">{icon("check")}<div><strong>{n}</strong><span>{d}</span></div></li>' for i, (n, d) in enumerate(PROMISES[lang]))
+    body = f"""<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="hero-text">
+      <h1 class="display" id="hero-title">{t["h1"]}</h1>
+      <p class="lede">{t["lede"]}</p>
+      <div class="actions">
+        <a class="button" href="#principles">{t["cta"]}</a>
+        <a class="button secondary" href="{p}/contact/">{t["cta2"]}</a>
+      </div>
+    </div>
+    <div class="hero-art">{symbol_art()}</div>
+  </div>
+</section>
+
+<section class="section band" id="name" aria-labelledby="name-title">
+  <div class="container">
+    <div class="section-intro" data-reveal><h2 class="section-head" id="name-title">{t["name_h"]}</h2></div>
+    <div class="name-diagram">{parts}</div>
+    <p class="name-sum" data-reveal>{t["name_sum"]}</p>
+  </div>
+</section>
+
+<section class="section" id="idea" aria-labelledby="idea-title">
+  <div class="container">
+    <div class="idea">
+      <h2 class="section-head" id="idea-title" data-reveal>{t["idea_h"]}</h2>
+      <div class="prose" data-reveal style="--i:1">
+        {"".join(f"<p>{x}</p>" for x in t["idea"])}
+        <blockquote class="quote">{t["quote"]}</blockquote>
+      </div>
+    </div>
+    <div class="two-col section-foot">{mv}</div>
+  </div>
+</section>
+
+<section class="section night" id="principles" aria-labelledby="rules-title">
+  <div class="container">
+    <div class="rules-grid">
+      <div class="section-intro" data-reveal>
+        <h2 class="section-head" id="rules-title">{t["rules_h"]}</h2>
+        <p>{t["rules_p"]}</p>
+      </div>
+      <ol class="rule-cards">{rules}</ol>
+    </div>
   </div>
 </section>
 
 <section class="section" id="promises" aria-labelledby="promises-title">
   <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="promises-title">{t["prom_h"]}</h2></div>
-    <dl class="promises">{promises}</dl>
+    <div class="section-intro" data-reveal>
+      <h2 class="section-head" id="promises-title">{t["prom_h"]}</h2>
+      <p>{t["prom_p"]}</p>
+    </div>
+    <ul class="promises">{proms}</ul>
   </div>
 </section>
 
-<section class="section" id="about" aria-labelledby="about-title">
-  <div class="container maker">
-    <h2 class="statement" id="about-title">{t["maker_statement"]}</h2>
-    <p>{t["maker_p"]}</p>
-  </div>
-</section>
-
-<section class="section band" id="contact" aria-labelledby="contact-title">
+<section class="section tight" id="who" aria-labelledby="who-title">
   <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="contact-title">{t["contact_h"]}</h2></div>
-    <dl class="contacts">{contacts}</dl>
+    <div class="section-intro" data-reveal><h2 class="section-head" id="who-title">{t["who_h"]}</h2></div>
+    <div class="maker" data-reveal>
+      {symbol_art()}
+      <div><p class="statement">{t["who"]}</p><p>{t["who_p"]}</p></div>
+    </div>
+  </div>
+</section>
+
+{cta_band(lang)}"""
+    path = f"{p}/about/"
+    return path, document(lang, path, t["title"], t["desc"], body)
+
+
+# ---------------------------------------------------------------- contact
+
+def contact(lang):
+    p = prefix(lang)
+    if lang == "en":
+        t = dict(
+            title="Contact, UTIBITS.", desc="Write to UTIBITS.: help with a tool, ideas, privacy questions or anything else. We reply in a day or two.",
+            h1="Write to us", lede="Every email gets a real answer, usually in a day or two.",
+            cards=[("help", "Help with a tool", "support@utibits.com", "Something not working, or a question about JustOne."),
+                   ("idea", "Ideas and feedback", "feedback@utibits.com", "A feature you would like, or a problem a tool could solve."),
+                   ("lock", "Privacy", "privacy@utibits.com", "Questions about your data and our privacy policies."),
+                   ("studio", "The studio", "bit@utibits.com", "Everything else.")],
+            more_h="Before you write", more=[("help", "Using JustOne.?", f'Many answers are already on its <a href="{p}/justone/support/">support page</a>.'),
+                                             ("message", "Italian or English", "Write in the language you prefer. We answer in the same one."),
+                                             ("lock", "Nothing to sign up for", "We never ask for an account to answer you.")],
+        )
+    else:
+        t = dict(
+            title="Contatti, UTIBITS.", desc="Scrivi a UTIBITS.: aiuto con uno strumento, idee, domande sulla privacy o altro. Rispondiamo in un giorno o due.",
+            h1="Scrivici", lede="Ogni email riceve una risposta vera, di solito in un giorno o due.",
+            cards=[("help", "Aiuto con uno strumento", "support@utibits.com", "Qualcosa non funziona, o una domanda su JustOne."),
+                   ("idea", "Idee e suggerimenti", "feedback@utibits.com", "Una funzione che vorresti, o un problema che uno strumento potrebbe risolvere."),
+                   ("lock", "Privacy", "privacy@utibits.com", "Domande sui tuoi dati e sulle nostre informative."),
+                   ("studio", "Lo studio", "bit@utibits.com", "Per tutto il resto.")],
+            more_h="Prima di scrivere", more=[("help", "Usi JustOne.?", f'Molte risposte sono già nella sua <a href="{p}/justone/support/">pagina di supporto</a>.'),
+                                              ("message", "Italiano o inglese", "Scrivi nella lingua che preferisci. Rispondiamo nella stessa."),
+                                              ("lock", "Nessuna iscrizione", "Non ti chiediamo mai un account per risponderti.")],
+        )
+    cards = "".join(
+        f'<a class="contact-card" href="mailto:{m}" data-reveal style="--i:{i % 2}">{tile(k)}<span><span class="what">{w}</span><span class="addr">{m}</span><span class="note">{n}</span></span></a>'
+        for i, (k, w, m, n) in enumerate(t["cards"])
+    )
+    more = "".join(f'<li data-reveal style="--i:{i}">{tile(k)}<strong>{h}</strong><span>{d}</span></li>' for i, (k, h, d) in enumerate(t["more"]))
+    body = f"""<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="hero-text">
+      <h1 class="display" id="hero-title">{t["h1"]}</h1>
+      <p class="lede">{t["lede"]}</p>
+      <div class="actions"><a class="button" href="mailto:support@utibits.com">support@utibits.com</a></div>
+    </div>
+    <div class="hero-art">{key_art("mail")}</div>
+  </div>
+</section>
+
+<section class="section tight band" aria-label="{t["h1"]}">
+  <div class="container"><div class="contact-cards">{cards}</div></div>
+</section>
+
+<section class="section tight" aria-labelledby="more-title">
+  <div class="container">
+    <div class="section-intro" data-reveal><h2 class="section-head" id="more-title">{t["more_h"]}</h2></div>
+    <ul class="summary">{more}</ul>
   </div>
 </section>"""
-    path = f"{p}/"
-    return path, document(lang, path, t["title"], t["desc"], body, nav_studio(lang))
+    path = f"{p}/contact/"
+    return path, document(lang, path, t["title"], t["desc"], body)
 
 
 # ---------------------------------------------------------------- JustOne. overview
@@ -336,34 +880,27 @@ def justone(lang):
             h1="Watch one. Not the next.",
             lede="JustOne. stops the scroll to the next Short, Reel or TikTok.",
             cta="Get it for Chrome", cta2="How it works",
-            fig="The JustOne. popup: scrolls avoided today, your streak and the sites it guards.",
             how_h="Every way to the next video, stopped",
-            stops=["Mouse wheel", "Touchpad", "Arrow and Page keys", "Swipe", "Next buttons", "Autoscroll"],
+            stops=[("mouse", "Mouse wheel"), ("touchpad", "Touchpad"), ("keys", "Arrow and Page keys"), ("swipe", "Swipe"), ("next", "Next buttons"), ("auto", "Autoscroll")],
             how_after="The video you opened keeps working: play, pause, sound, likes and comments. If it changes anyway, JustOne. brings you back.",
-            feeds_h="Four short-video feeds, and their mobile layouts",
+            feeds_h="Four short-video feeds", feeds_p="Their mobile layouts too. Home feeds, profiles, search and messages stay free.",
             feeds=["YouTube Shorts", "Instagram Reels", "TikTok", "Facebook Reels"],
-            feeds_after="Home feeds, profiles, search and messages stay free.",
             react_h="You choose how it says stop",
-            reactions=[
-                ("Block", "Scrolling stops and a short notice appears in the middle of the video."),
-                ("Go back", "You return to the page you came from."),
-                ("Your message", "A pop-up with a reminder you write asks what to do."),
-            ],
-            unlock_h="Giving in takes a night",
-            unlock_alt="JustOne. settings: strict mode with its streak, and the sites it guards",
-            points=[
-                ("Short breaks, in minutes or in videos", "With a daily limit you choose. There are none until you set one."),
-                ("Loosening waits until midnight", "Turning a site off or raising a limit applies from the next day. Stricter changes apply at once."),
-                ("Strict mode", "No breaks at all. Every day it stays on adds to your streak; turning it off costs it."),
-            ],
+            reactions=[("block", "Block", "Scrolling stops and a short notice appears in the middle of the video."),
+                       ("back", "Go back", "You return to the page you came from."),
+                       ("message", "Your message", "A pop-up with a reminder you write asks what to do.")],
+            glance_h="Everything at a glance", glance_cap="The JustOne. popup, in the browser toolbar.",
+            glance=[("chart", "Scrolls avoided", "Today, and over the last 7 days."), ("flame", "Your streak", "Days in a row in strict mode, and your best."), ("toggle", "Every site", "On or off, one list.")],
+            unlock_h="Giving in takes a night", unlock_cap="All settings, on one page.",
+            points=[("time", "Short breaks, in minutes or in videos", "With a daily limit you choose. There are none until you set one."),
+                    ("moon", "Loosening waits until midnight", "Turning a site off or raising a limit applies from the next day. Stricter changes apply at once."),
+                    ("lock", "Strict mode", "No breaks at all. Every day it stays on adds to your streak.")],
             priv_h="Nothing leaves your browser",
             priv_p="No servers, no accounts, no analytics. Your settings stay in your browser and your statistics on your device.",
             priv_link="Read the privacy policy",
-            inst_h="Get JustOne.",
-            inst_p="Free, for Google Chrome on a computer, in English and Italian.",
+            inst_h="Get JustOne.", inst_p="Free, for Google Chrome on a computer, in English and Italian.",
             inst_fill="Chrome Web Store link coming with the release",
-            inst_help="Questions first? Read the answers in Support.",
-            inst_help_link="Support",
+            inst_help="Questions first?", inst_help_link="Read the answers",
         )
     else:
         t = dict(
@@ -372,42 +909,36 @@ def justone(lang):
             h1="Guardane uno. Non il prossimo.",
             lede="JustOne. ferma lo scorrimento verso il prossimo Short, Reel o TikTok.",
             cta="Installalo su Chrome", cta2="Come funziona",
-            fig="Il popup di JustOne.: scroll evitati oggi, la tua serie e i siti protetti.",
             how_h="Ogni strada per il prossimo video, bloccata",
-            stops=["Rotella del mouse", "Touchpad", "Frecce e tasti Pag", "Swipe", "Pulsanti avanti", "Scorrimento automatico"],
+            stops=[("mouse", "Rotella del mouse"), ("touchpad", "Touchpad"), ("keys", "Frecce e tasti Pag"), ("swipe", "Swipe"), ("next", "Pulsanti avanti"), ("auto", "Scorrimento automatico")],
             how_after="Il video che hai aperto funziona come sempre: play, pausa, audio, like e commenti. Se cambia comunque, JustOne. ti riporta indietro.",
-            feeds_h="Quattro feed di video brevi, anche nelle versioni mobili",
+            feeds_h="Quattro feed di video brevi", feeds_p="Anche nelle versioni mobili. Home, profili, ricerca e messaggi restano liberi.",
             feeds=["YouTube Shorts", "Instagram Reels", "TikTok", "Facebook Reels"],
-            feeds_after="Home, profili, ricerca e messaggi restano liberi.",
             react_h="Scegli tu come ti ferma",
-            reactions=[
-                ("Blocca", "Lo scorrimento si ferma e compare un breve avviso al centro del video."),
-                ("Torna indietro", "Torni alla pagina da cui eri entrato."),
-                ("Il tuo messaggio", "Un pop-up con un promemoria scritto da te ti chiede cosa fare."),
-            ],
-            unlock_h="Cedere costa una notte",
-            unlock_alt="Le impostazioni di JustOne.: la modalità rigorosa con la sua serie e i siti protetti",
-            points=[
-                ("Pause brevi, a minuti o a video", "Con un limite giornaliero scelto da te. Finché non lo imposti, non ce ne sono."),
-                ("Allentare aspetta la mezzanotte", "Spegnere un sito o alzare un limite vale dal giorno dopo. Le modifiche più severe valgono subito."),
-                ("Modalità rigorosa", "Nessuna pausa. Ogni giorno in cui resta accesa allunga la tua serie; spegnerla te la fa perdere."),
-            ],
+            reactions=[("block", "Blocca", "Lo scorrimento si ferma e compare un breve avviso al centro del video."),
+                       ("back", "Torna indietro", "Torni alla pagina da cui eri entrato."),
+                       ("message", "Il tuo messaggio", "Un pop-up con un promemoria scritto da te ti chiede cosa fare.")],
+            glance_h="Tutto a colpo d'occhio", glance_cap="Il popup di JustOne., nella barra del browser.",
+            glance=[("chart", "Scroll evitati", "Oggi e negli ultimi 7 giorni."), ("flame", "La tua serie", "Giorni di fila in modalità rigorosa, e il record."), ("toggle", "Ogni sito", "Attivo o spento, in un elenco.")],
+            unlock_h="Cedere costa una notte", unlock_cap="Tutte le impostazioni, in una pagina.",
+            points=[("time", "Pause brevi, a minuti o a video", "Con un limite giornaliero scelto da te. Finché non lo imposti, non ce ne sono."),
+                    ("moon", "Allentare aspetta la mezzanotte", "Spegnere un sito o alzare un limite vale dal giorno dopo. Le modifiche più severe valgono subito."),
+                    ("lock", "Modalità rigorosa", "Nessuna pausa. Ogni giorno in cui resta accesa allunga la tua serie.")],
             priv_h="Niente esce dal tuo browser",
             priv_p="Niente server, niente account, niente statistiche d'uso. Le impostazioni restano nel tuo browser e le statistiche sul tuo dispositivo.",
             priv_link="Leggi l'informativa sulla privacy",
-            inst_h="Installa JustOne.",
-            inst_p="Gratuito, per Google Chrome su computer, in italiano e in inglese.",
+            inst_h="Installa JustOne.", inst_p="Gratuito, per Google Chrome su computer, in italiano e in inglese.",
             inst_fill="Il link al Chrome Web Store arriva con l'uscita",
-            inst_help="Prima qualche domanda? Le risposte sono in Supporto.",
-            inst_help_link="Supporto",
+            inst_help="Prima qualche domanda?", inst_help_link="Leggi le risposte",
         )
-    stops = "".join(f"<li>{s}</li>" for s in t["stops"])
-    feeds = "".join(f"<li>{f}</li>" for f in t["feeds"])
-    reactions = "".join(f"<div><dt>{n}</dt><dd>{d}</dd></div>" for n, d in t["reactions"])
-    points = "".join(f"<li><strong>{n}</strong><span>{d}</span></li>" for n, d in t["points"])
+    stops = "".join(f'<li data-reveal style="--i:{i % 3}">{tile(k)}<span>{n}</span></li>' for i, (k, n) in enumerate(t["stops"]))
+    feeds = "".join(f'<li data-reveal style="--i:{i}">{mini_phone()}<span>{f}</span></li>' for i, f in enumerate(t["feeds"]))
+    reactions = "".join(f'<li data-reveal style="--i:{i}">{tile(k)}<strong>{n}</strong><span>{d}</span></li>' for i, (k, n, d) in enumerate(t["reactions"]))
+    pts = lambda items: '<ul class="points">' + "".join(f"<li>{icon(k)}<div><strong>{n}</strong><span>{d}</span></div></li>" for k, n, d in items) + "</ul>"
     body = f"""<section class="hero" aria-labelledby="hero-title">
   <div class="container">
     <div class="hero-text">
+      <img class="product-mark" src="{JUSTONE_ICON}" width="72" height="72" alt="">
       <h1 class="display" id="hero-title">{t["h1"]}</h1>
       <p class="lede">{t["lede"]}</p>
       <div class="actions">
@@ -415,51 +946,61 @@ def justone(lang):
         <a class="button secondary" href="#how">{t["cta2"]}</a>
       </div>
     </div>
-    <figure class="well">
-      <img src="/assets/images/justone-popup.png" width="800" height="1076" alt="" fetchpriority="high">
-      <figcaption>{t["fig"]}</figcaption>
-    </figure>
+    <div class="hero-art">{justone_art("hero")}</div>
   </div>
 </section>
 
 <section class="section" id="how" aria-labelledby="how-title">
   <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="how-title">{t["how_h"]}</h2></div>
+    <div class="section-intro" data-reveal><h2 class="section-head" id="how-title">{t["how_h"]}</h2></div>
     <ul class="stops">{stops}</ul>
-    <p class="after">{t["how_after"]}</p>
+    <p class="after" data-reveal>{t["how_after"]}</p>
   </div>
 </section>
 
-<section class="section band" id="feeds" aria-labelledby="feeds-title">
+<section class="section night" id="feeds" aria-labelledby="feeds-title">
   <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="feeds-title">{t["feeds_h"]}</h2></div>
+    <div class="section-intro" data-reveal><h2 class="section-head" id="feeds-title">{t["feeds_h"]}</h2><p>{t["feeds_p"]}</p></div>
     <ul class="feeds">{feeds}</ul>
-    <p class="after">{t["feeds_after"]}</p>
   </div>
 </section>
 
 <section class="section" id="reactions" aria-labelledby="react-title">
   <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="react-title">{t["react_h"]}</h2></div>
-    <dl class="reactions">{reactions}</dl>
+    <div class="section-intro" data-reveal><h2 class="section-head" id="react-title">{t["react_h"]}</h2></div>
+    <ul class="reactions">{reactions}</ul>
   </div>
 </section>
 
-<section class="section" id="unlock" aria-labelledby="unlock-title">
+<section class="section band" id="glance" aria-labelledby="glance-title">
   <div class="container split">
-    <div class="section-intro">
-      <h2 class="section-head" id="unlock-title">{t["unlock_h"]}</h2>
-      <ul class="points">{points}</ul>
+    <div data-reveal>
+      <div class="section-intro"><h2 class="section-head" id="glance-title">{t["glance_h"]}</h2></div>
+      {pts(t["glance"])}
     </div>
-    <figure class="well">
-      <img src="/assets/images/justone-options.png" width="760" height="1104" alt="{t["unlock_alt"]}" loading="lazy">
+    <figure class="shot" data-reveal style="--i:1">
+      <img src="/assets/images/justone-popup.png" width="800" height="1076" alt="{t["glance_cap"]}" loading="lazy">
+      <figcaption>{t["glance_cap"]}</figcaption>
     </figure>
   </div>
 </section>
 
-<section class="section band" id="privacy" aria-labelledby="priv-title">
+<section class="section" id="unlock" aria-labelledby="unlock-title">
+  <div class="container split flip">
+    <div data-reveal>
+      <div class="section-intro"><h2 class="section-head" id="unlock-title">{t["unlock_h"]}</h2></div>
+      {pts(t["points"])}
+    </div>
+    <figure class="shot" data-reveal style="--i:1">
+      <img src="/assets/images/justone-options.png" width="760" height="1104" alt="{t["unlock_cap"]}" loading="lazy">
+      <figcaption>{t["unlock_cap"]}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section night tight" id="privacy" aria-labelledby="priv-title">
   <div class="container">
-    <div class="section-intro">
+    <div class="section-intro" data-reveal>
       <h2 class="section-head" id="priv-title">{t["priv_h"]}</h2>
       <p>{t["priv_p"]}</p>
       <p><a class="link" href="{p}/justone/privacy/">{t["priv_link"]}</a></p>
@@ -468,28 +1009,106 @@ def justone(lang):
 </section>
 
 <section class="section" id="install" aria-labelledby="install-title">
-  <div class="container install">
-    <h2 class="section-head" id="install-title">{t["inst_h"]}</h2>
-    <p class="lede">{t["inst_p"]}</p>
-    <span class="fill" data-fill="store-link">{t["inst_fill"]}</span>
-    <p>{t["inst_help"].replace(t["inst_help_link"], f'<a class="link" href="{p}/justone/support/">{t["inst_help_link"]}</a>')}</p>
+  <div class="container">
+    <div class="install" data-reveal>
+      <img class="product-mark" src="{JUSTONE_ICON}" width="88" height="88" alt="">
+      <h2 class="section-head" id="install-title">{t["inst_h"]}</h2>
+      <p class="lede">{t["inst_p"]}</p>
+      <span class="fill" data-fill="store-link">{t["inst_fill"]}</span>
+      <p>{t["inst_help"]} <a class="link" href="{p}/justone/support/">{t["inst_help_link"]}</a></p>
+    </div>
   </div>
 </section>"""
     path = f"{p}/justone/"
-    return path, document(lang, path, t["title"], t["desc"], body, nav_justone(lang), product=True)
+    return path, document(lang, path, t["title"], t["desc"], body, product=True)
 
 
 # ---------------------------------------------------------------- documents
 
-def doc_page(lang, slug, title, desc, inner):
+SUMMARY = {
+    ("en", "privacy"): [("lock", "No data collected", "No accounts, no ads, no analytics, no tracking."),
+                        ("computer", "It stays on your device", "Settings and counts live in your browser, nowhere else."),
+                        ("trash", "Remove it, and it is gone", "Uninstalling JustOne. deletes what it kept.")],
+    ("it", "privacy"): [("lock", "Nessun dato raccolto", "Niente account, pubblicità, statistiche o tracciamento."),
+                        ("computer", "Resta sul tuo dispositivo", "Impostazioni e conteggi vivono nel tuo browser, e basta."),
+                        ("trash", "Lo rimuovi, e sparisce", "Disinstallare JustOne. cancella ciò che aveva salvato.")],
+    ("en", "terms"): [("check", "Free, for personal use", "On your own devices, for yourself."),
+                      ("doc", "Provided as is", "We work to keep it running well, without guarantees."),
+                      ("law", "Your rights stay", "The consumer law of where you live still applies.")],
+    ("it", "terms"): [("check", "Gratis, per uso personale", "Sui tuoi dispositivi, per te."),
+                      ("doc", "Così com'è", "Lavoriamo perché funzioni bene, senza garanzie."),
+                      ("law", "I tuoi diritti restano", "Valgono le norme per i consumatori del tuo paese.")],
+    ("en", "support"): [("mail", "Write to support", 'At <a href="mailto:support@utibits.com">support@utibits.com</a>. We reply within 48 hours.'),
+                        ("idea", "Ideas welcome", 'Send them to <a href="mailto:feedback@utibits.com">feedback@utibits.com</a>.'),
+                        ("help", "Answers below", "The most common questions, one click away.")],
+    ("it", "support"): [("mail", "Scrivi al supporto", 'A <a href="mailto:support@utibits.com">support@utibits.com</a>. Rispondiamo entro 48 ore.'),
+                        ("idea", "Idee benvenute", 'Mandale a <a href="mailto:feedback@utibits.com">feedback@utibits.com</a>.'),
+                        ("help", "Risposte qui sotto", "Le domande più frequenti, a un clic.")],
+}
+DOC_ART = {"privacy": "lock", "terms": "doc", "support": "help"}
+
+
+def slug(text):
+    s = re.sub(r"<[^>]+>", "", text).lower()
+    s = re.sub(r"[^a-z0-9àèéìòù]+", "-", s).strip("-")
+    return s
+
+
+def doc_page(lang, kind, title, desc, inner):
+    """Wraps a document: hero with title and date, three points in short, an index, numbered sections."""
+    ui = UI[lang]
     p = prefix(lang)
-    path = f"{p}/justone/{slug}/"
-    body = f"""<article class="doc">
+    h1 = re.search(r"<h1>(.*?)</h1>", inner).group(1)
+    updated = re.search(r'<p class="updated">(.*?)</p>', inner)
+    intro = re.search(r'<p class="intro">(.*?)</p>', inner, re.S)
+    rest = re.sub(r"<h1>.*?</h1>\s*", "", inner, count=1)
+    rest = re.sub(r'<p class="updated">.*?</p>\s*', "", rest, count=1)
+    rest = re.sub(r'<p class="intro">.*?</p>\s*', "", rest, count=1, flags=re.S)
+    if kind == "support":
+        rest = re.sub(r"<h3>(.*?)</h3>\s*<p>(.*?)</p>", r'<details class="faq"><summary>\1</summary><p>\2</p></details>', rest)
+    toc = []
+
+    def number(m):
+        text = re.sub(r"^\d+\.\s*", "", m.group(1))
+        n = len(toc) + 1
+        hid = slug(text)
+        toc.append((hid, n, text))
+        return f'<h2 id="{hid}">{text}</h2>'
+
+    rest = re.sub(r"<h2>(.*?)</h2>", number, rest)
+    summary = "".join(f'<li data-reveal style="--i:{i}">{tile(k)}<strong>{h}</strong><span>{d}</span></li>' for i, (k, h, d) in enumerate(SUMMARY[(lang, kind)]))
+    if len(toc) >= 3:
+        links = "".join(f'<li><a href="#{hid}"><span class="num">{n:02d}</span><span>{text}</span></a></li>' for hid, n, text in toc)
+        aside = f'<nav class="toc" aria-labelledby="toc-title" data-toc><p id="toc-title">{ui["toc"]}</p><ol>{links}</ol></nav>'
+        layout = "doc-layout"
+    else:
+        aside, layout = "", "doc-layout single"
+    body = f"""<section class="doc-hero" aria-labelledby="doc-title">
   <div class="container">
-{inner}
+    <div>
+      <h1 id="doc-title">{h1}</h1>
+      {f'<p class="updated">{updated.group(1)}</p>' if updated else ""}
+      {f'<p class="intro">{intro.group(1)}</p>' if intro else ""}
+    </div>
+    <div class="hero-art">{key_art(DOC_ART[kind])}</div>
   </div>
-</article>"""
-    return path, document(lang, path, title, desc, body, nav_justone(lang), product=True)
+</section>
+
+<section class="summary-wrap" aria-labelledby="short-title">
+  <div class="container">
+    <h2 id="short-title">{ui["in_short"]}</h2>
+    <ul class="summary">{summary}</ul>
+  </div>
+</section>
+
+<div class="container {layout}">
+  {aside}
+  <article class="doc-body">
+{rest}
+  </article>
+</div>"""
+    path = f"{p}/justone/{kind}/"
+    return path, document(lang, path, title, desc, body, product=True)
 
 
 def privacy(lang):
@@ -689,14 +1308,15 @@ def not_found():
         <a class="button secondary" href="/it/" lang="it">Versione italiana</a>
       </div>
     </div>
+    <div class="hero-art">""" + key_art("help") + """</div>
   </div>
 </section>"""
-    return document("en", "/404.html", "Page not found, UTIBITS.", "This page does not exist on utibits.com.", body, nav_studio("en"))
+    return document("en", "/404.html", "Page not found, UTIBITS.", "This page does not exist on utibits.com.", body)
 
 
 def finish(path, html):
     """Typographic apostrophes in text, and asset paths relative to the page (the 404 keeps root paths)."""
-    html = re.sub(r">([^<]+)<", lambda m: ">" + m.group(1).replace("'", "\u2019") + "<", html)
+    html = re.sub(r">([^<]+)<", lambda m: ">" + m.group(1).replace("'", "’") + "<", html)
     if path != "/404.html":
         depth = len([s for s in path.split("/") if s])
         html = html.replace('"/assets/', '"' + "../" * depth + "assets/")
@@ -705,19 +1325,15 @@ def finish(path, html):
 
 def write(path, html):
     html = finish(path, html)
-    if path.endswith(".html"):
-        out = ROOT / path.lstrip("/")
-    else:
-        out = ROOT / path.lstrip("/") / "index.html"
+    out = ROOT / path.lstrip("/") if path.endswith(".html") else ROOT / path.lstrip("/") / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
-    return out
 
 
 def main():
     pages = []
     for lang in ("en", "it"):
-        for build in (home, justone, privacy, terms, support):
+        for build in (home, products, about, contact, justone, privacy, terms, support):
             path, html = build(lang)
             write(path, html)
             pages.append(path)

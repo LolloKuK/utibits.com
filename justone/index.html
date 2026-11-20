@@ -30,21 +30,29 @@
 <link rel="preload" href="../assets/fonts/sora/sora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
+<header class="site-header" data-header>
   <div class="container">
     <a class="brand" href="/" aria-label="Utibits, home"><picture><source srcset="../assets/logo/logo-orizzontale-scuro.svg" media="(prefers-color-scheme: dark)"><img src="../assets/logo/logo-orizzontale-chiaro.svg" alt="" width="174" height="26"></picture></a>
     <nav class="site-nav" aria-label="Main">
-      <ul><li><a href="/justone/" aria-current="page">Overview</a></li><li><a href="/justone/support/">Support</a></li><li><a href="/justone/privacy/">Privacy</a></li><li><a href="/justone/terms/">Terms</a></li><li><a href="/it/justone/" hreflang="it" lang="it">Italiano</a></li></ul>
+      <ul><li><a href="/products/" aria-current="true">Our products</a></li><li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li class="lang"><a href="/it/justone/" hreflang="it" lang="it">Italiano</a></li></ul>
     </nav>
   </div>
 </header>
+<nav class="subnav" aria-label="JustOne.">
+  <div class="container">
+    <a class="subnav-name" href="/justone/"><img src="../assets/images/justone-icon.svg" width="24" height="24" alt="">JustOne.</a>
+    <ul><li><a href="/justone/" aria-current="page">Overview</a></li><li><a href="/justone/support/">Support</a></li><li><a href="/justone/privacy/">Privacy</a></li><li><a href="/justone/terms/">Terms</a></li></ul>
+  </div>
+</nav>
 <main id="main" tabindex="-1">
 <section class="hero" aria-labelledby="hero-title">
   <div class="container">
     <div class="hero-text">
+      <img class="product-mark" src="../assets/images/justone-icon.svg" width="72" height="72" alt="">
       <h1 class="display" id="hero-title">Watch one. Not the next.</h1>
       <p class="lede">JustOne. stops the scroll to the next Short, Reel or TikTok.</p>
       <div class="actions">
@@ -52,51 +60,74 @@
         <a class="button secondary" href="#how">How it works</a>
       </div>
     </div>
-    <figure class="well">
-      <img src="../assets/images/justone-popup.png" width="800" height="1076" alt="" fetchpriority="high">
-      <figcaption>The JustOne. popup: scrolls avoided today, your streak and the sites it guards.</figcaption>
-    </figure>
+    <div class="hero-art"><svg class="jo-art" viewBox="0 0 320 380" aria-hidden="true">
+<defs><clipPath id="jo-clip-hero"><rect x="92" y="42" width="136" height="316" rx="16"/></clipPath></defs>
+<rect class="phone-frame" x="80" y="14" width="160" height="356" rx="30"/>
+<rect class="phone-notch" x="136" y="24" width="48" height="8" rx="4"/>
+<g clip-path="url(#jo-clip-hero)"><g class="jo-feed">
+<rect class="jo-card" x="100" y="52" width="120" height="208" rx="14"/>
+<path class="jo-play" d="M150 136 L178 156 L150 176 Z"/>
+<rect class="jo-line" x="112" y="228" width="70" height="8" rx="4"/><rect class="jo-line" x="112" y="242" width="46" height="8" rx="4"/>
+<rect class="jo-next" x="100" y="276" width="120" height="208" rx="14"/>
+<rect class="jo-lock" x="146" y="318" width="28" height="22" rx="5"/><path class="jo-lock" d="M151 318 v-6 a9 9 0 0 1 18 0 v6"/>
+</g></g>
+<rect class="jo-stop" x="100" y="265" width="120" height="6" rx="3"/>
+<path class="jo-hint" d="M276 250 v-60 M262 204 l14 -14 14 14"/>
+</svg></div>
   </div>
 </section>
 
 <section class="section" id="how" aria-labelledby="how-title">
   <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="how-title">Every way to the next video, stopped</h2></div>
-    <ul class="stops"><li>Mouse wheel</li><li>Touchpad</li><li>Arrow and Page keys</li><li>Swipe</li><li>Next buttons</li><li>Autoscroll</li></ul>
-    <p class="after">The video you opened keeps working: play, pause, sound, likes and comments. If it changes anyway, JustOne. brings you back.</p>
+    <div class="section-intro" data-reveal><h2 class="section-head" id="how-title">Every way to the next video, stopped</h2></div>
+    <ul class="stops"><li data-reveal style="--i:0"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/></svg></span><span>Mouse wheel</span></li><li data-reveal style="--i:1"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 15h18"/><path d="M12 15v4"/></svg></span><span>Touchpad</span></li><li data-reveal style="--i:2"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M8 14h8"/></svg></span><span>Arrow and Page keys</span></li><li data-reveal style="--i:0"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5"/><path d="M7 10l5-5 5 5"/></svg></span><span>Swipe</span></li><li data-reveal style="--i:1"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M8.5 10.5L12 14l3.5-3.5"/></svg></span><span>Next buttons</span></li><li data-reveal style="--i:2"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg></span><span>Autoscroll</span></li></ul>
+    <p class="after" data-reveal>The video you opened keeps working: play, pause, sound, likes and comments. If it changes anyway, JustOne. brings you back.</p>
   </div>
 </section>
 
-<section class="section band" id="feeds" aria-labelledby="feeds-title">
+<section class="section night" id="feeds" aria-labelledby="feeds-title">
   <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="feeds-title">Four short-video feeds, and their mobile layouts</h2></div>
-    <ul class="feeds"><li>YouTube Shorts</li><li>Instagram Reels</li><li>TikTok</li><li>Facebook Reels</li></ul>
-    <p class="after">Home feeds, profiles, search and messages stay free.</p>
+    <div class="section-intro" data-reveal><h2 class="section-head" id="feeds-title">Four short-video feeds</h2><p>Their mobile layouts too. Home feeds, profiles, search and messages stay free.</p></div>
+    <ul class="feeds"><li data-reveal style="--i:0"><svg viewBox="0 0 48 76" aria-hidden="true"><rect class="mini-frame" x="1" y="1" width="46" height="74" rx="10"/><rect class="mini-video" x="7" y="8" width="34" height="38" rx="5"/><rect class="mini-next" x="7" y="52" width="34" height="18" rx="5"/></svg><span>YouTube Shorts</span></li><li data-reveal style="--i:1"><svg viewBox="0 0 48 76" aria-hidden="true"><rect class="mini-frame" x="1" y="1" width="46" height="74" rx="10"/><rect class="mini-video" x="7" y="8" width="34" height="38" rx="5"/><rect class="mini-next" x="7" y="52" width="34" height="18" rx="5"/></svg><span>Instagram Reels</span></li><li data-reveal style="--i:2"><svg viewBox="0 0 48 76" aria-hidden="true"><rect class="mini-frame" x="1" y="1" width="46" height="74" rx="10"/><rect class="mini-video" x="7" y="8" width="34" height="38" rx="5"/><rect class="mini-next" x="7" y="52" width="34" height="18" rx="5"/></svg><span>TikTok</span></li><li data-reveal style="--i:3"><svg viewBox="0 0 48 76" aria-hidden="true"><rect class="mini-frame" x="1" y="1" width="46" height="74" rx="10"/><rect class="mini-video" x="7" y="8" width="34" height="38" rx="5"/><rect class="mini-next" x="7" y="52" width="34" height="18" rx="5"/></svg><span>Facebook Reels</span></li></ul>
   </div>
 </section>
 
 <section class="section" id="reactions" aria-labelledby="react-title">
   <div class="container">
-    <div class="section-intro"><h2 class="section-head" id="react-title">You choose how it says stop</h2></div>
-    <dl class="reactions"><div><dt>Block</dt><dd>Scrolling stops and a short notice appears in the middle of the video.</dd></div><div><dt>Go back</dt><dd>You return to the page you came from.</dd></div><div><dt>Your message</dt><dd>A pop-up with a reminder you write asks what to do.</dd></div></dl>
+    <div class="section-intro" data-reveal><h2 class="section-head" id="react-title">You choose how it says stop</h2></div>
+    <ul class="reactions"><li data-reveal style="--i:0"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg></span><strong>Block</strong><span>Scrolling stops and a short notice appears in the middle of the video.</span></li><li data-reveal style="--i:1"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span><strong>Go back</strong><span>You return to the page you came from.</span></li><li data-reveal style="--i:2"><span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span><strong>Your message</strong><span>A pop-up with a reminder you write asks what to do.</span></li></ul>
   </div>
 </section>
 
-<section class="section" id="unlock" aria-labelledby="unlock-title">
+<section class="section band" id="glance" aria-labelledby="glance-title">
   <div class="container split">
-    <div class="section-intro">
-      <h2 class="section-head" id="unlock-title">Giving in takes a night</h2>
-      <ul class="points"><li><strong>Short breaks, in minutes or in videos</strong><span>With a daily limit you choose. There are none until you set one.</span></li><li><strong>Loosening waits until midnight</strong><span>Turning a site off or raising a limit applies from the next day. Stricter changes apply at once.</span></li><li><strong>Strict mode</strong><span>No breaks at all. Every day it stays on adds to your streak; turning it off costs it.</span></li></ul>
+    <div data-reveal>
+      <div class="section-intro"><h2 class="section-head" id="glance-title">Everything at a glance</h2></div>
+      <ul class="points"><li><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg><div><strong>Scrolls avoided</strong><span>Today, and over the last 7 days.</span></div></li><li><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-9-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4-3 6a6 6 0 0 0 6 6z"/></svg><div><strong>Your streak</strong><span>Days in a row in strict mode, and your best.</span></div></li><li><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="3"/></svg><div><strong>Every site</strong><span>On or off, one list.</span></div></li></ul>
     </div>
-    <figure class="well">
-      <img src="../assets/images/justone-options.png" width="760" height="1104" alt="JustOne. settings: strict mode with its streak, and the sites it guards" loading="lazy">
+    <figure class="shot" data-reveal style="--i:1">
+      <img src="../assets/images/justone-popup.png" width="800" height="1076" alt="The JustOne. popup, in the browser toolbar." loading="lazy">
+      <figcaption>The JustOne. popup, in the browser toolbar.</figcaption>
     </figure>
   </div>
 </section>
 
-<section class="section band" id="privacy" aria-labelledby="priv-title">
+<section class="section" id="unlock" aria-labelledby="unlock-title">
+  <div class="container split flip">
+    <div data-reveal>
+      <div class="section-intro"><h2 class="section-head" id="unlock-title">Giving in takes a night</h2></div>
+      <ul class="points"><li><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><div><strong>Short breaks, in minutes or in videos</strong><span>With a daily limit you choose. There are none until you set one.</span></div></li><li><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><div><strong>Loosening waits until midnight</strong><span>Turning a site off or raising a limit applies from the next day. Stricter changes apply at once.</span></div></li><li><svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><strong>Strict mode</strong><span>No breaks at all. Every day it stays on adds to your streak.</span></div></li></ul>
+    </div>
+    <figure class="shot" data-reveal style="--i:1">
+      <img src="../assets/images/justone-options.png" width="760" height="1104" alt="All settings, on one page." loading="lazy">
+      <figcaption>All settings, on one page.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section night tight" id="privacy" aria-labelledby="priv-title">
   <div class="container">
-    <div class="section-intro">
+    <div class="section-intro" data-reveal>
       <h2 class="section-head" id="priv-title">Nothing leaves your browser</h2>
       <p>No servers, no accounts, no analytics. Your settings stay in your browser and your statistics on your device.</p>
       <p><a class="link" href="/justone/privacy/">Read the privacy policy</a></p>
@@ -105,22 +136,32 @@
 </section>
 
 <section class="section" id="install" aria-labelledby="install-title">
-  <div class="container install">
-    <h2 class="section-head" id="install-title">Get JustOne.</h2>
-    <p class="lede">Free, for Google Chrome on a computer, in English and Italian.</p>
-    <span class="fill" data-fill="store-link">Chrome Web Store link coming with the release</span>
-    <p>Questions first? Read the answers in <a class="link" href="/justone/support/">Support</a>.</p>
+  <div class="container">
+    <div class="install" data-reveal>
+      <img class="product-mark" src="../assets/images/justone-icon.svg" width="88" height="88" alt="">
+      <h2 class="section-head" id="install-title">Get JustOne.</h2>
+      <p class="lede">Free, for Google Chrome on a computer, in English and Italian.</p>
+      <span class="fill" data-fill="store-link">Chrome Web Store link coming with the release</span>
+      <p>Questions first? <a class="link" href="/justone/support/">Read the answers</a></p>
+    </div>
   </div>
 </section>
 </main>
 <footer class="site-footer">
   <div class="container">
-    <div class="footer-brand">
-      <a class="brand" href="/" aria-label="Utibits, home"><picture><source srcset="../assets/logo/logo-orizzontale-scuro.svg" media="(prefers-color-scheme: dark)"><img src="../assets/logo/logo-orizzontale-chiaro.svg" alt="" width="174" height="26"></picture></a>
-      <p>Useful bits. Nothing more.<br>Simple tools for an ordered life.</p>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="Utibits, home"><picture><source srcset="../assets/logo/logo-orizzontale-scuro.svg" media="(prefers-color-scheme: dark)"><img src="../assets/logo/logo-orizzontale-chiaro.svg" alt="" width="174" height="26"></picture></a>
+        <p class="footer-tagline">Useful bits. Nothing more.</p>
+        <p>Simple tools for an ordered life.</p>
+      </div>
+      <nav class="footer-cols" aria-label="Footer">
+        <div><h2>Products</h2><ul><li><a href="/justone/">JustOne.</a></li><li><span class="muted">Punto., coming soon</span></li><li><a href="/products/">All products</a></li></ul></div>
+        <div><h2>Studio</h2><ul><li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li><a href="mailto:bit@utibits.com">bit@utibits.com</a></li></ul></div>
+        <div><h2>JustOne.</h2><ul><li><a href="/justone/support/">Support</a></li><li><a href="/justone/privacy/">Privacy</a></li><li><a href="/justone/terms/">Terms</a></li></ul></div>
+      </nav>
     </div>
-    <ul class="footer-links" aria-label="Footer"><li><a href="/justone/">JustOne.</a></li><li><a href="/justone/support/">Support</a></li><li><a href="/justone/privacy/">Privacy</a></li><li><a href="/justone/terms/">Terms</a></li><li><a href="/it/justone/">Italiano</a></li></ul>
-    <div class="fineprint"><span>A UTIBITS. project.</span><span>© 2026 UTIBITS.</span></div>
+    <div class="fineprint"><span>A UTIBITS. project.</span><a href="/it/justone/" hreflang="it" lang="it">Italiano</a><span class="brand-name">© 2026 UTIBITS.</span></div>
   </div>
 </footer>
 </body>

@@ -14,7 +14,8 @@ The website of **UTIBITS.**, a small studio that makes simple, well-ordered digi
 
 ## What is here
 
-- `/`: the studio and its tools
+- `/`: the studio
+- `/products/`, `/about/`, `/contact/`: our products, who we are, how to write to us
 - `/justone/`: JustOne., a browser extension, with `support/`, `privacy/` and `terms/`
 - `/it/`: the same pages in Italian
 
@@ -22,7 +23,7 @@ The website of **UTIBITS.**, a small studio that makes simple, well-ordered digi
 
 Plain HTML and CSS, published with GitHub Pages. No cookies, no analytics, nothing loaded from third parties: the fonts (Sora, Inter, JetBrains Mono, SIL Open Font License) are served from `assets/fonts/`.
 
-The pages are written by `tools/build.py` (Python 3, standard library only). After changing a text, run `python3 tools/build.py` and commit the regenerated HTML. `assets/css/brand.css` is the UTIBITS. design tokens, copied unchanged; `site.css` holds the page styles.
+The pages are written by `tools/build.py` (Python 3, standard library only). After changing a text, run `python3 tools/build.py` and commit the regenerated HTML. `assets/css/brand.css` is the UTIBITS. design tokens, copied unchanged; `site.css` holds the page styles and the animations, which stop when the system asks for reduced motion. `assets/js/site.js` only adds motion: every page works without it.
 
 To preview: `python3 -m http.server` in this folder, then open http://localhost:8000.
 
