@@ -288,7 +288,7 @@ def header(lang, path, product=False):
         sub = f"""
 <nav class="subnav" aria-label="JustOne.">
   <div class="container">
-    <a class="subnav-name" href="{p}/justone/"><img src="{JUSTONE_ICON}" width="24" height="24" alt="">JustOne.</a>
+    <a class="subnav-name" href="{p}/justone/"><img src="{JUSTONE_ICON}" width="24" height="24" alt=""><span>JustOne.</span></a>
     <ul>{"".join(subs)}</ul>
   </div>
 </nav>"""
@@ -350,8 +350,18 @@ def cta_band(lang, h=None, para=None, button=None, href=None):
 </section>"""
 
 
-def document(lang, path, title, description, body, product=False):
+STYLES = ("brand", "tokens", "fonts", "base", "site")
+
+
+def document(lang, path, title, description, body, product=False, motion=False):
+    """motion=True marks the page so site.js loads GSAP (local copy) after the first paint, and the hero
+    waits for it. The marker only hides what GSAP animates in; a CSS failsafe shows it anyway after 2.5 s."""
     other = other_path(lang, path)
+    styles = "\n".join(f'<link rel="stylesheet" href="/assets/css/{s}.css">' for s in STYLES)
+    scripts = ""
+    if motion:
+        # double quotes only: finish() turns apostrophes in text into typographic ones
+        scripts = '<script>matchMedia("(prefers-reduced-motion: no-preference)").matches&&document.documentElement.classList.add("motion")</script>\n'
     en_path = path if lang == "en" else other
     it_path = path if lang == "it" else other
     return f"""<!doctype html>
@@ -385,8 +395,8 @@ def document(lang, path, title, description, body, product=False):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/sora/sora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css">
-<script src="/assets/js/site.js" defer></script>
+{styles}
+{scripts}<script src="/assets/js/site.js" defer></script>
 </head>
 <body>
 {header(lang, path, product)}
@@ -446,14 +456,14 @@ PRODUCTS = {
         "justone": dict(tags=["Browser extension", "Chrome", "Free"], line="Watch one. Not the next.",
                         text="Lets you watch the Short, Reel or TikTok you opened, and stops the scroll to the next one.",
                         cta="Discover JustOne."),
-        "punto": dict(tags=["App", "In development"], line="Every day is a dot.",
+        "punto": dict(tags=["App", "In development"], line="Every day is a dot.", soon="Coming soon",
                       text="Habits, focus sessions and countdowns in one place."),
     },
     "it": {
         "justone": dict(tags=["Estensione per browser", "Chrome", "Gratis"], line="Guardane uno. Non il prossimo.",
                         text="Ti lascia guardare lo Short, il Reel o il TikTok che hai aperto, e ferma lo scorrimento verso il successivo.",
                         cta="Scopri JustOne."),
-        "punto": dict(tags=["App", "In sviluppo"], line="Ogni giorno è un punto.",
+        "punto": dict(tags=["App", "In sviluppo"], line="Ogni giorno è un punto.", soon="In arrivo",
                       text="Abitudini, sessioni di concentrazione e conti alla rovescia in un unico posto."),
     },
 }
@@ -464,10 +474,11 @@ def tags(items):
 
 
 def product_cards(lang):
+    """JustOne. leads, wide; Punto. waits beside it, small and quiet, as coming soon."""
     p = prefix(lang)
     j, pt = PRODUCTS[lang]["justone"], PRODUCTS[lang]["punto"]
-    return f"""<div class="cards-2">
-      <article class="card product-card justone" data-reveal style="--i:0">
+    return f"""<div class="products-feature">
+      <article class="card product-card justone" data-reveal>
         <div class="art">{justone_art("card")}</div>
         <div class="body">
           <div class="product-head"><img src="{JUSTONE_ICON}" width="52" height="52" alt=""><h3 class="title">JustOne.</h3>{tags(j["tags"][:1])}</div>
@@ -476,10 +487,10 @@ def product_cards(lang):
           <div class="links"><a class="link" href="{p}/justone/">{j["cta"]}</a></div>
         </div>
       </article>
-      <article class="card product-card punto" data-reveal style="--i:1">
+      <article class="card product-card punto soon" data-reveal>
         <div class="art">{punto_art()}</div>
         <div class="body">
-          <div class="product-head"><img src="{PUNTO_ICON}" width="52" height="52" alt=""><h3 class="title">Punto.</h3>{tags(pt["tags"][1:])}</div>
+          <div class="product-head"><img src="{PUNTO_ICON}" width="40" height="40" alt=""><h3 class="title">Punto.</h3>{tags([pt["soon"]])}</div>
           <p class="tagline">{pt["line"]}</p>
           <p>{pt["text"]}</p>
         </div>
@@ -528,10 +539,7 @@ def home(lang):
             name_g1="in latino, “usare”", name_g2="piccoli pezzi utili",
             name_link="La nostra storia",
         )
-    chips = "".join(
-        f'<li data-reveal style="--i:{i}">{icon(k)}<span>{n}</span><span class="num">{i + 1:02d}</span></li>'
-        for i, (k, n, _, _) in enumerate(RULES[lang])
-    )
+    chips = "".join(f'<li><span class="num">{i + 1:02d}</span><span>{n}</span></li>' for i, (_, n, _, _) in enumerate(RULES[lang]))
     body = f"""<section class="hero tall" aria-labelledby="hero-title">
   <div class="container">
     <div class="hero-text">
@@ -563,7 +571,8 @@ def home(lang):
       <h2 class="section-head" id="rules-title">{t["rules_h"]}</h2>
       <p>{t["rules_p"]}</p>
     </div>
-    <ol class="rule-chips">{chips}<li class="more" data-reveal style="--i:7"><a class="link" href="{p}/about/#principles">{t["rules_link"]}</a></li></ol>
+    <ol class="rule-list" data-reveal>{chips}</ol>
+    <p class="section-foot"><a class="link" href="{p}/about/#principles">{t["rules_link"]}</a></p>
   </div>
 </section>
 
@@ -583,7 +592,7 @@ def home(lang):
 
 {cta_band(lang)}"""
     path = f"{p}/"
-    return path, document(lang, path, t["title"], t["desc"], body)
+    return path, document(lang, path, t["title"], t["desc"], body, motion=True)
 
 
 # ---------------------------------------------------------------- products
@@ -623,9 +632,7 @@ def products(lang):
         )
     checks = lambda items: '<ul class="checks">' + "".join(f"<li>{icon('check')}<span>{c}</span></li>" for c in items) + "</ul>"
     jl = "".join(f'<a class="link" href="{p}{h}">{l}</a>' for l, h in t["j_links"])
-    plats = "".join(
-        f'<li data-reveal style="--i:{i}">{icon(k)}<strong>{n}</strong><span>{d}</span></li>' for i, (k, n, d) in enumerate(t["plats"])
-    )
+    plats = "".join(f"<li>{icon(k)}<strong>{n}</strong><span>{d}</span></li>" for k, n, d in t["plats"])
     body = f"""<section class="hero" aria-labelledby="hero-title">
   <div class="container">
     <div class="hero-text">
@@ -666,7 +673,7 @@ def products(lang):
   </div>
 </section>
 
-<section class="section night" aria-labelledby="plat-title">
+<section class="section band" aria-labelledby="plat-title">
   <div class="container">
     <div class="section-intro" data-reveal>
       <h2 class="section-head" id="plat-title">{t["plat_h"]}</h2>
@@ -678,7 +685,7 @@ def products(lang):
 
 {cta_band(lang, t["cta_h"], t["cta_p"], t["cta_b"], "mailto:feedback@utibits.com")}"""
     path = f"{p}/products/"
-    return path, document(lang, path, t["title"], t["desc"], body)
+    return path, document(lang, path, t["title"], t["desc"], body, motion=True)
 
 
 # ---------------------------------------------------------------- about
@@ -733,12 +740,12 @@ def about(lang):
     for i, (word, dot, gloss) in enumerate(t["parts"]):
         cls = "name-part dot-part" if dot else "name-part"
         parts += f'<div class="{cls}" data-reveal style="--i:{i}">{name_word(word, dot=dot) if word or dot else ""}<div class="rule-line"></div><p>{gloss}</p></div>'
-    mv = "".join(f'<article class="card" data-reveal style="--i:{i}">{tile(k)}<h3>{h}</h3><p>{d}</p></article>' for i, (k, h, d) in enumerate(t["mv"]))
+    mv = "".join(f"<article><h3>{h}</h3><p>{d}</p></article>" for _, h, d in t["mv"])
     rules = "".join(
-        f'<li data-reveal style="--i:{i % 3}"><div class="top">{icon(k)}<span class="num">{i + 1:02d}</span></div><h3>{n}</h3><p>{d}</p><p class="check">{q}</p></li>'
-        for i, (k, n, d, q) in enumerate(RULES[lang])
+        f'<li><span class="num">{i + 1:02d}</span><h3>{n}</h3><p>{d}</p><p class="check">{q}</p></li>'
+        for i, (_, n, d, q) in enumerate(RULES[lang])
     )
-    proms = "".join(f'<li data-reveal style="--i:{i % 3}">{icon("check")}<div><strong>{n}</strong><span>{d}</span></div></li>' for i, (n, d) in enumerate(PROMISES[lang]))
+    proms = "".join(f'<li>{icon("check")}<div><strong>{n}</strong><span>{d}</span></div></li>' for n, d in PROMISES[lang])
     body = f"""<section class="hero" aria-labelledby="hero-title">
   <div class="container">
     <div class="hero-text">
@@ -770,19 +777,17 @@ def about(lang):
         <blockquote class="quote">{t["quote"]}</blockquote>
       </div>
     </div>
-    <div class="two-col section-foot">{mv}</div>
+    <div class="pair section-foot" data-reveal>{mv}</div>
   </div>
 </section>
 
 <section class="section night" id="principles" aria-labelledby="rules-title">
   <div class="container">
-    <div class="rules-grid">
-      <div class="section-intro" data-reveal>
-        <h2 class="section-head" id="rules-title">{t["rules_h"]}</h2>
-        <p>{t["rules_p"]}</p>
-      </div>
-      <ol class="rule-cards">{rules}</ol>
+    <div class="section-intro" data-reveal>
+      <h2 class="section-head" id="rules-title">{t["rules_h"]}</h2>
+      <p>{t["rules_p"]}</p>
     </div>
+    <ol class="rule-cards">{rules}</ol>
   </div>
 </section>
 
@@ -792,7 +797,7 @@ def about(lang):
       <h2 class="section-head" id="promises-title">{t["prom_h"]}</h2>
       <p>{t["prom_p"]}</p>
     </div>
-    <ul class="promises">{proms}</ul>
+    <ul class="promises" data-reveal>{proms}</ul>
   </div>
 </section>
 
@@ -808,7 +813,7 @@ def about(lang):
 
 {cta_band(lang)}"""
     path = f"{p}/about/"
-    return path, document(lang, path, t["title"], t["desc"], body)
+    return path, document(lang, path, t["title"], t["desc"], body, motion=True)
 
 
 # ---------------------------------------------------------------- contact
@@ -840,10 +845,10 @@ def contact(lang):
                                               ("lock", "Nessuna iscrizione", "Non ti chiediamo mai un account per risponderti.")],
         )
     cards = "".join(
-        f'<a class="contact-card" href="mailto:{m}" data-reveal style="--i:{i % 2}">{tile(k)}<span><span class="what">{w}</span><span class="addr">{m}</span><span class="note">{n}</span></span></a>'
-        for i, (k, w, m, n) in enumerate(t["cards"])
+        f'<a class="contact-card" href="mailto:{m}">{tile(k)}<span><span class="what">{w}</span><span class="addr">{m}</span><span class="note">{n}</span></span></a>'
+        for k, w, m, n in t["cards"]
     )
-    more = "".join(f'<li data-reveal style="--i:{i}">{tile(k)}<strong>{h}</strong><span>{d}</span></li>' for i, (k, h, d) in enumerate(t["more"]))
+    more = "".join(f"<li>{icon(k)}<strong>{h}</strong><span>{d}</span></li>" for k, h, d in t["more"])
     body = f"""<section class="hero" aria-labelledby="hero-title">
   <div class="container">
     <div class="hero-text">
@@ -931,9 +936,9 @@ def justone(lang):
             inst_fill="Il link al Chrome Web Store arriva con l'uscita",
             inst_help="Prima qualche domanda?", inst_help_link="Leggi le risposte",
         )
-    stops = "".join(f'<li data-reveal style="--i:{i % 3}">{tile(k)}<span>{n}</span></li>' for i, (k, n) in enumerate(t["stops"]))
-    feeds = "".join(f'<li data-reveal style="--i:{i}">{mini_phone()}<span>{f}</span></li>' for i, f in enumerate(t["feeds"]))
-    reactions = "".join(f'<li data-reveal style="--i:{i}">{tile(k)}<strong>{n}</strong><span>{d}</span></li>' for i, (k, n, d) in enumerate(t["reactions"]))
+    stops = "".join(f"<li>{icon(k)}<span>{n}</span></li>" for k, n in t["stops"])
+    feeds = "".join(f"<li>{mini_phone()}<span>{f}</span></li>" for f in t["feeds"])
+    reactions = "".join(f"<li>{tile(k)}<strong>{n}</strong><span>{d}</span></li>" for k, n, d in t["reactions"])
     pts = lambda items: '<ul class="points">' + "".join(f"<li>{icon(k)}<div><strong>{n}</strong><span>{d}</span></div></li>" for k, n, d in items) + "</ul>"
     body = f"""<section class="hero" aria-labelledby="hero-title">
   <div class="container">
@@ -953,12 +958,12 @@ def justone(lang):
 <section class="section" id="how" aria-labelledby="how-title">
   <div class="container">
     <div class="section-intro" data-reveal><h2 class="section-head" id="how-title">{t["how_h"]}</h2></div>
-    <ul class="stops">{stops}</ul>
-    <p class="after" data-reveal>{t["how_after"]}</p>
+    <ul class="stops" data-reveal>{stops}</ul>
+    <p class="after">{t["how_after"]}</p>
   </div>
 </section>
 
-<section class="section night" id="feeds" aria-labelledby="feeds-title">
+<section class="section band" id="feeds" aria-labelledby="feeds-title">
   <div class="container">
     <div class="section-intro" data-reveal><h2 class="section-head" id="feeds-title">{t["feeds_h"]}</h2><p>{t["feeds_p"]}</p></div>
     <ul class="feeds">{feeds}</ul>
@@ -968,7 +973,7 @@ def justone(lang):
 <section class="section" id="reactions" aria-labelledby="react-title">
   <div class="container">
     <div class="section-intro" data-reveal><h2 class="section-head" id="react-title">{t["react_h"]}</h2></div>
-    <ul class="reactions">{reactions}</ul>
+    <ul class="reactions" data-reveal>{reactions}</ul>
   </div>
 </section>
 
@@ -1020,7 +1025,7 @@ def justone(lang):
   </div>
 </section>"""
     path = f"{p}/justone/"
-    return path, document(lang, path, t["title"], t["desc"], body, product=True)
+    return path, document(lang, path, t["title"], t["desc"], body, product=True, motion=True)
 
 
 # ---------------------------------------------------------------- documents
@@ -1076,7 +1081,7 @@ def doc_page(lang, kind, title, desc, inner):
         return f'<h2 id="{hid}">{text}</h2>'
 
     rest = re.sub(r"<h2>(.*?)</h2>", number, rest)
-    summary = "".join(f'<li data-reveal style="--i:{i}">{tile(k)}<strong>{h}</strong><span>{d}</span></li>' for i, (k, h, d) in enumerate(SUMMARY[(lang, kind)]))
+    summary = "".join(f"<li>{icon(k)}<strong>{h}</strong><span>{d}</span></li>" for k, h, d in SUMMARY[(lang, kind)])
     if len(toc) >= 3:
         links = "".join(f'<li><a href="#{hid}"><span class="num">{n:02d}</span><span>{text}</span></a></li>' for hid, n, text in toc)
         aside = f'<nav class="toc" aria-labelledby="toc-title" data-toc><p id="toc-title">{ui["toc"]}</p><ol>{links}</ol></nav>'
@@ -1316,19 +1321,12 @@ def not_found():
 
 def asset_version():
     """A short fingerprint of the styles and the script, so browsers fetch them again after every change.
-    The imports inside site.css carry it too, since browsers keep those files separately."""
+    The GSAP files carry their version in their names, so they need none."""
     import hashlib
-    css_dir = ROOT / "assets" / "css"
     parts = hashlib.sha1()
-    for f in sorted(css_dir.glob("*.css")) + [ROOT / "assets" / "js" / "site.js"]:
-        if f.name != "site.css":
-            parts.update(f.read_bytes())
-    tag = parts.hexdigest()[:8]
-    site = css_dir / "site.css"
-    text = re.sub(r'@import url\("\./([a-z]+\.css)(\?v=[0-9a-f]+)?"\);', lambda m: f'@import url("./{m.group(1)}?v={tag}");', site.read_text())
-    site.write_text(text)
-    whole = hashlib.sha1(tag.encode() + re.sub(r"\?v=[0-9a-f]+", "", text).encode())
-    return whole.hexdigest()[:8]
+    for f in sorted((ROOT / "assets" / "css").glob("*.css")) + [ROOT / "assets" / "js" / "site.js"]:
+        parts.update(f.read_bytes())
+    return parts.hexdigest()[:8]
 
 
 VERSION = "0"
@@ -1338,8 +1336,7 @@ def finish(path, html):
     """Typographic apostrophes in text, versioned styles and script, and asset paths relative to the
     page (the 404 keeps root paths)."""
     html = re.sub(r">([^<]+)<", lambda m: ">" + m.group(1).replace("'", "’") + "<", html)
-    html = html.replace('/assets/css/site.css"', f'/assets/css/site.css?v={VERSION}"')
-    html = html.replace('/assets/js/site.js"', f'/assets/js/site.js?v={VERSION}"')
+    html = re.sub(r'(/assets/(?:css/[a-z]+\.css|js/site\.js))"', rf'\1?v={VERSION}"', html)
     if path != "/404.html":
         depth = len([s for s in path.split("/") if s])
         html = html.replace('"/assets/', '"' + "../" * depth + "assets/")
