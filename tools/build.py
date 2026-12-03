@@ -630,7 +630,7 @@ def products(lang):
             title="Our products, UTIBITS.", desc="The tools made by UTIBITS.: JustOne., a browser extension that stops the endless scroll of short videos, and Punto., an iPhone app in development.",
             h1="Our products", lede="Each one does one job well, and all follow the same rules.",
             j_p="JustOne. lets you watch the short video you opened, and stops the scroll to the next one. It works on YouTube Shorts, Instagram Reels, TikTok and Facebook Reels.",
-            j_checks=["Blocks the wheel, touchpad, keys, swipes and autoscroll", "Looser rules start at midnight", "Sends nothing over the internet"],
+            j_checks=["Blocks the wheel, touchpad, keys, swipes and autoscroll", "Loosening starts at midnight", "Sends nothing over the internet"],
             j_links=[("Support", "/justone/support/"), ("Privacy", "/justone/privacy/")],
             pt_p="Punto. brings habits, focus sessions and countdowns into one place, and turns every day into a dot. We will share more when it is ready.",
             pt_checks=["Habits, focus sessions and countdowns", "Every day is a dot"],
@@ -838,7 +838,7 @@ def contact(lang):
                    ("studio", "Lo studio", "bit@utibits.com", "Per tutto il resto.")],
             more_h="Prima di scrivere", more=[("help", "Se usi JustOne.", f'Molte risposte sono già nella sua <a href="{p}/justone/support/">pagina di supporto</a>.'),
                                               ("message", "Italiano o inglese", "Scrivi nella lingua che preferisci. Rispondiamo nella stessa."),
-                                              ("lock", "Nessuna iscrizione", "Non ti chiediamo mai un account per risponderti.")],
+                                              ("lock", "Nessun account", "Non ti chiediamo mai un account per risponderti.")],
         )
     cards = "".join(
         f'<a class="mail-tile m-{i}" href="mailto:{m}"><span class="what">{w}</span><span class="addr">{m}</span><span class="note">{n}</span></a>'
@@ -882,10 +882,12 @@ def justone(lang):
                        ("back", "Go back", "You return to the page you came from."),
                        ("message", "Your message", "A pop-up with a reminder you write asks what to do.")],
             glance_h="Everything at a glance", glance_cap="The JustOne. popup, in the browser toolbar.",
+            glance_alt="JustOne. popup: 29 scrolls avoided today, a 1-day strict mode streak and all four sites on.",
             glance=[("chart", "Scrolls avoided", "Today, and over the last 7 days."), ("flame", "Your streak", "Days in a row in strict mode, and your best."), ("toggle", "Your sites", "Which ones are on, in one list.")],
-            unlock_h="Giving in takes a night", unlock_cap="All settings, on one page.",
+            unlock_h="Loosening takes a night", unlock_cap="All settings, on one page.",
+            unlock_alt="JustOne. settings: strict mode, and Block chosen as the reaction when you try to scroll.",
             points=[("time", "Short unlocks, in minutes or in videos", "With a daily limit you choose. There are none until you set one."),
-                    ("moon", "Looser rules start at midnight", "Turning a site off or raising a limit applies from the next day. Stricter changes apply at once."),
+                    ("moon", "Loosening starts at midnight", "Turning a site off or raising a limit applies from the next day. Stricter changes apply at once."),
                     ("lock", "Strict mode", "No unlocks and no looser rules. Every day it stays on adds to your streak.")],
             priv_h="Your data stays yours",
             priv_p="JustOne. has no accounts and sends nothing over the internet. Your settings stay in your browser (if you use Chrome sync, Chrome copies them to your other devices), and your statistics stay on this device.",
@@ -911,8 +913,10 @@ def justone(lang):
                        ("back", "Torna indietro", "Torni alla pagina da cui eri entrato."),
                        ("message", "Il tuo messaggio", "Un pop-up con un promemoria scritto da te ti chiede cosa fare.")],
             glance_h="Tutto a colpo d'occhio", glance_cap="Il popup di JustOne., nella barra del browser.",
+            glance_alt="Popup di JustOne.: 29 scroll evitati oggi, una serie di 1 giorno in modalità rigorosa e tutti e quattro i siti attivi.",
             glance=[("chart", "Scroll evitati", "Oggi e negli ultimi 7 giorni."), ("flame", "La tua serie", "Giorni di fila in modalità rigorosa, e il record."), ("toggle", "I tuoi siti", "Quali sono attivi, in un elenco.")],
-            unlock_h="Cedere costa una notte", unlock_cap="Tutte le impostazioni, in una pagina.",
+            unlock_h="Allentare costa una notte", unlock_cap="Tutte le impostazioni, in una pagina.",
+            unlock_alt="Impostazioni di JustOne.: la modalità rigorosa e la reazione Blocca, scelta per quando provi a scorrere.",
             points=[("time", "Sblocchi brevi, a minuti o a video", "Con un limite giornaliero scelto da te. Finché non lo imposti, non ce ne sono."),
                     ("moon", "Allentare vale da mezzanotte", "Spegnere un sito o alzare un limite vale dal giorno dopo. Le modifiche più severe valgono subito."),
                     ("lock", "Modalità rigorosa", "Niente sblocchi e niente regole più morbide. Ogni giorno in cui resta accesa allunga la tua serie.")],
@@ -930,7 +934,7 @@ def justone(lang):
     feeds = "".join(f"<li>{mini_phone()}<span>{f}</span></li>" for f in t["feeds"])
     reactions = "".join(f'<li class="c-{i}" data-reveal style="--i:{i}">{icon(k)}<strong>{n}</strong><span>{d}</span></li>' for i, (k, n, d) in enumerate(t["reactions"]))
     pts = lambda items: '<ul class="points">' + "".join(f"<li>{icon(k)}<div><strong>{n}</strong><span>{d}</span></div></li>" for k, n, d in items) + "</ul>"
-    shot = lambda src, w, h, cap: (f'<figure class="shot" data-reveal style="--i:1"><img src="{src}" width="{w}" height="{h}" alt="{cap}" loading="lazy">'
+    shot = lambda src, w, h, cap, alt: (f'<figure class="shot" data-reveal style="--i:1"><img src="{src}" width="{w}" height="{h}" alt="{alt}" loading="lazy">'
                                    f'<figcaption>{cap}</figcaption></figure>')
     kind = " · ".join(PRODUCTS[lang]["justone"]["tags"])
     body = f"""<section class="plead field-night" aria-labelledby="hero-title">
@@ -976,7 +980,7 @@ def justone(lang):
       <h2 class="big" id="glance-title">{t["glance_h"]}</h2>
       {pts(t["glance"])}
     </div>
-    {shot("/assets/images/justone-popup.png", 800, 1076, t["glance_cap"])}
+    {shot("/assets/images/justone-popup.png", 800, 1076, t["glance_cap"], t["glance_alt"])}
   </div>
 </section>
 
@@ -986,7 +990,7 @@ def justone(lang):
       <h2 class="big" id="unlock-title">{t["unlock_h"]}</h2>
       {pts(t["points"])}
     </div>
-    {shot("/assets/images/justone-options.png", 760, 1104, t["unlock_cap"])}
+    {shot("/assets/images/justone-options.png", 760, 1104, t["unlock_cap"], t["unlock_alt"])}
   </div>
 </section>
 
@@ -1015,10 +1019,10 @@ def justone(lang):
 
 SUMMARY = {
     ("en", "privacy"): [("lock", "No data collected", "No accounts, no ads, no analytics, no tracking."),
-                        ("computer", "It stays in your browser", "Settings stay in your browser, counts on this device. Browser sync, if you use it, works as described below."),
+                        ("computer", "It stays in your browser", "Settings stay in your browser, counts on this device. If you use browser sync, it copies your settings to your other devices."),
                         ("trash", "Remove it, and it is gone", "Uninstalling JustOne. deletes what it kept.")],
     ("it", "privacy"): [("lock", "Nessun dato raccolto", "Niente account, pubblicità, statistiche o tracciamento."),
-                        ("computer", "Resta nel tuo browser", "Le impostazioni restano nel browser, i conteggi su questo dispositivo. La sincronizzazione del browser, se la usi, funziona come spiegato sotto."),
+                        ("computer", "Resta nel tuo browser", "Le impostazioni restano nel browser, i conteggi su questo dispositivo. Se usi la sincronizzazione del browser, le copia sugli altri tuoi dispositivi."),
                         ("trash", "Lo rimuovi, e sparisce", "Disinstallare JustOne. cancella ciò che aveva salvato.")],
     ("en", "terms"): [("check", "Free, for personal use", "On your own devices, for yourself."),
                       ("doc", "Provided as is", "We work to keep it running well, without guarantees."),
