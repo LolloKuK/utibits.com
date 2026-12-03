@@ -39,13 +39,13 @@ UI = {
         "descriptor": "Simple tools for an ordered life.",
         "no_cookies": "No cookies, no analytics.",
         "project": "A UTIBITS. project.",
-        "f_products": "Products", "f_studio": "Studio", "f_all": "All products", "f_soon": "Punto., coming soon",
+        "f_products": "Products", "f_studio": "Studio", "f_all": "All products", "f_soon": "Punto. (coming soon)",
         "f_label": "Footer",
         "sub": [("Overview", "/justone/"), ("Support", "/justone/support/"), ("Privacy", "/justone/privacy/"), ("Terms", "/justone/terms/")],
         "toc": "On this page",
         "in_short": "In short",
         "cta_h": "A question, an idea, a problem to solve?",
-        "cta_p": "Write to us. Every email gets a real answer, usually in a day or two.",
+        "cta_p": "Write to us. A person reads every email and answers as soon as possible.",
         "cta_b": "Write to us",
     },
     "it": {
@@ -59,13 +59,13 @@ UI = {
         "descriptor": "Strumenti semplici per una vita più ordinata.",
         "no_cookies": "Niente cookie, niente statistiche.",
         "project": "Un progetto UTIBITS.",
-        "f_products": "Prodotti", "f_studio": "Studio", "f_all": "Tutti i prodotti", "f_soon": "Punto., in arrivo",
+        "f_products": "Prodotti", "f_studio": "Studio", "f_all": "Tutti i prodotti", "f_soon": "Punto. (in arrivo)",
         "f_label": "Piè di pagina",
         "sub": [("Panoramica", "/justone/"), ("Supporto", "/justone/support/"), ("Privacy", "/justone/privacy/"), ("Termini", "/justone/terms/")],
         "toc": "In questa pagina",
         "in_short": "In breve",
         "cta_h": "Una domanda, un'idea, un problema da risolvere?",
-        "cta_p": "Scrivici. Ogni email riceve una risposta vera, di solito in un giorno o due.",
+        "cta_p": "Scrivici. Ogni email la legge una persona, che ti risponde il prima possibile.",
         "cta_b": "Scrivici",
     },
 }
@@ -76,7 +76,9 @@ def prefix(lang):
 
 
 def other_path(lang, path):
-    """The same page in the other language."""
+    """The same page in the other language (the 404 exists only in English: its link goes to the Italian home)."""
+    if path == "/404.html":
+        return "/it/"
     if lang == "it":
         return path[len("/it"):] or "/"
     return "/it" + path
@@ -323,6 +325,11 @@ def document(lang, path, title, description, body, product=False, motion=False):
         scripts = '<script>matchMedia("(prefers-reduced-motion: no-preference)").matches&&document.documentElement.classList.add("motion")</script>\n'
     en_path = path if lang == "en" else other
     it_path = path if lang == "it" else other
+    links = og_url = ""
+    if path != "/404.html":  # a 404 is never indexed, so it gets no canonical, alternates or og:url
+        links = (f'<link rel="canonical" href="{SITE}{path}">\n<link rel="alternate" hreflang="en" href="{SITE}{en_path}">\n'
+                 f'<link rel="alternate" hreflang="it" href="{SITE}{it_path}">\n<link rel="alternate" hreflang="x-default" href="{SITE}{en_path}">\n')
+        og_url = f'<meta property="og:url" content="{SITE}{path}">\n'
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -330,11 +337,7 @@ def document(lang, path, title, description, body, product=False, motion=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
-<link rel="canonical" href="{SITE}{path}">
-<link rel="alternate" hreflang="en" href="{SITE}{en_path}">
-<link rel="alternate" hreflang="it" href="{SITE}{it_path}">
-<link rel="alternate" hreflang="x-default" href="{SITE}{en_path}">
-<meta name="theme-color" content="#FAF8F5" media="(prefers-color-scheme: light)">
+{links}<meta name="theme-color" content="#FAF8F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#262421" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -345,8 +348,7 @@ def document(lang, path, title, description, body, product=False, motion=False):
 <meta property="og:site_name" content="UTIBITS.">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
-<meta property="og:url" content="{SITE}{path}">
-<meta property="og:image" content="{SITE}/assets/social-preview.png">
+{og_url}<meta property="og:image" content="{SITE}/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="UTIBITS. Useful bits. Nothing more.">
@@ -373,7 +375,7 @@ def document(lang, path, title, description, body, product=False, motion=False):
 RULES = {
     "en": [
         ("simple", "Simple.", "The least effort to get to the result, clear from the first use.", "Can someone opening it for the first time tell what to do, with no explanation?"),
-        ("ordered", "Ordered.", "One part of the day per tool, and everything it needs in one place.", "Does this feature really belong to what the tool is for?"),
+        ("ordered", "Ordered.", "Each tool covers one area, with everything it needs in one place.", "Does this feature really belong to what the tool is for?"),
         ("time", "Respects your time.", "A good tool helps you finish sooner, then lets you go.", "Does this help you, or does it only keep you here?"),
         ("improve", "Helps you improve, never pushes.", "Clear progress and small wins. The goal is yours to reach.", "Does this encourage you, or put you under pressure?"),
         ("lock", "Your data stays yours.", "On your device wherever possible. No tracking, no account unless it is needed.", "Does this data really need to leave the device, and did you choose it?"),
@@ -382,7 +384,7 @@ RULES = {
     ],
     "it": [
         ("simple", "Semplice.", "Il minimo sforzo per arrivare al risultato, chiaro dal primo utilizzo.", "Chi lo apre per la prima volta capisce cosa fare senza spiegazioni?"),
-        ("ordered", "Ordinato.", "Una parte della giornata per strumento, e tutto ciò che serve in un unico posto.", "Questa funzione serve davvero a ciò per cui esiste lo strumento?"),
+        ("ordered", "Ordinato.", "Ogni strumento copre un ambito, con tutto ciò che serve in un unico posto.", "Questa funzione serve davvero a ciò per cui esiste lo strumento?"),
         ("time", "Rispetta il tuo tempo.", "Uno strumento riuscito ti fa finire prima, poi ti lascia libero.", "Questa scelta ti aiuta, o serve solo a farti restare?"),
         ("improve", "Ti aiuta a migliorare, senza imporsi.", "Progressi chiari e piccole soddisfazioni. Il traguardo lo raggiungi tu.", "Questo elemento incoraggia, o mette pressione?"),
         ("lock", "I tuoi dati restano tuoi.", "Sul tuo dispositivo, dove possibile. Nessun tracciamento, nessun account se non serve.", "Questo dato deve davvero uscire dal dispositivo, e lo hai scelto tu?"),
@@ -393,20 +395,20 @@ RULES = {
 
 PROMISES = {
     "en": [
-        ("Replies in a day or two", "Every email gets a real answer, from a person."),
+        ("Replies from a person", "Every email gets a real answer, as soon as we can."),
         ("Regular updates", "Tools keep up with the sites and systems they run on."),
         ("Fast fixes", "Serious problems come first."),
         ("No tracking", "No analytics, no profiles, no ads."),
-        ("Your data, exportable", "Where a tool keeps your data, you can take it with you."),
-        ("Notice before changes", "We tell you before a price or a feature changes."),
+        ("Your data, exportable", "When a tool keeps what you make with it, you can export it and take it elsewhere."),
+        ("Notice before changes", "We tell you before a price changes or a feature goes away."),
     ],
     "it": [
-        ("Risposte in un giorno o due", "Ogni email riceve una risposta vera, da una persona."),
+        ("Risposte da una persona", "Ogni email riceve una risposta vera, il prima possibile."),
         ("Aggiornamenti regolari", "Gli strumenti seguono i siti e i sistemi su cui funzionano."),
         ("Correzioni rapide", "I problemi gravi hanno la precedenza."),
         ("Nessun tracciamento", "Niente statistiche, niente profili, niente pubblicità."),
-        ("I tuoi dati, esportabili", "Dove uno strumento conserva dati, puoi portarli con te."),
-        ("Avviso prima dei cambiamenti", "Ti avvisiamo prima di cambiare un prezzo o una funzione."),
+        ("I tuoi dati, esportabili", "Quando uno strumento conserva ciò che crei, puoi esportarlo e portarlo altrove."),
+        ("Avviso prima dei cambi", "Ti avvisiamo prima di cambiare un prezzo o togliere una funzione."),
     ],
 }
 
@@ -415,14 +417,14 @@ PRODUCTS = {
         "justone": dict(tags=["Browser extension", "Chrome", "Free"], line="Watch one. Not the next.",
                         text="Lets you watch the Short, Reel or TikTok you opened, and stops the scroll to the next one.",
                         cta="Discover JustOne."),
-        "punto": dict(tags=["App", "In development"], line="Every day is a dot.", soon="Coming soon",
+        "punto": dict(tags=["iPhone app"], line="Every day is a dot.", soon="Coming soon",
                       text="Habits, focus sessions and countdowns in one place."),
     },
     "it": {
         "justone": dict(tags=["Estensione per browser", "Chrome", "Gratis"], line="Guardane uno. Non il prossimo.",
                         text="Ti lascia guardare lo Short, il Reel o il TikTok che hai aperto, e ferma lo scorrimento verso il successivo.",
                         cta="Scopri JustOne."),
-        "punto": dict(tags=["App", "In sviluppo"], line="Ogni giorno è un punto.", soon="In arrivo",
+        "punto": dict(tags=["App per iPhone"], line="Ogni giorno è un punto.", soon="In arrivo",
                       text="Abitudini, sessioni di concentrazione e conti alla rovescia in un unico posto."),
     },
 }
@@ -475,24 +477,24 @@ def home(lang):
             lede="Simple tools for an ordered life, with no ads and no tracking.",
             cta="Meet our products", cta2="About us",
             caps=["Lots of loose pieces.", "Each one in its place.", "Together, something useful."], hint="Scroll",
-            manifesto="We make small tools. Each one does <em>one thing</em>, and does it well. No ads, no subscriptions, no tracking. They help you finish sooner. Then they let you go.",
+            manifesto="We make small tools. Each one does <em>one thing</em>, and does it well. They help you finish sooner, then let you go.",
             manifesto_label="What we do",
             jo_kind="Chrome extension",
             steps=["Open a video.", "The feed wants the next one.", "JustOne. stops it.", "Watch one. Not the next."],
-            jo_sub="Mouse wheel, touchpad, arrow keys, swipes, next buttons, autoplay: every way to the next video is blocked.",
+            jo_sub="Mouse wheel, touchpad, arrow keys, swipes, next buttons, autoscroll: every way to the next video is blocked.",
             try_h="Try it.",
             try_p="Drag, or use the wheel, inside the phone, as you would in a feed. JustOne. counts every scroll it saved you, like its popup does.",
             try_unit="scrolls avoided", try_btn="Try to scroll",
             rules_h="Seven rules, in every tool", rules_p="We decide the rules once and apply them everywhere. Every tool has to pass all seven.",
             rules_link="Read the seven rules",
-            prod_h="One thing, done well", prod_all="See all products",
+            prod_h="One job each", prod_all="See all products",
             days_label="Mark the days", day="Day {n}", days_hint="Every day is a dot.",
             days_tally="{n} days out of 28 · every day is a dot",
             reel_label="Try the next video", clip="Next video {n}", reel_hint="Try to open the next one.",
             reel_tally="Tries: {n} · stopped every time",
             name_h="Uti, to use. Bits, small pieces.",
             name_g1="uti · Latin for “to use”", name_g2="bits · small, useful pieces",
-            name_link="Our story",
+            name_link="What the name means",
         )
     else:
         t = dict(
@@ -502,24 +504,24 @@ def home(lang):
             lede="Strumenti semplici per una vita più ordinata, senza pubblicità né tracciamento.",
             cta="Scopri i nostri prodotti", cta2="Chi siamo",
             caps=["Tanti pezzi sparsi.", "Ognuno al suo posto.", "Ne nasce qualcosa di utile."], hint="Scorri",
-            manifesto="Facciamo strumenti piccoli. Ognuno fa <em>una cosa sola</em>, e la fa bene. Niente pubblicità, niente abbonamenti, niente tracciamento. Ti aiutano a finire prima. Poi ti lasciano andare.",
+            manifesto="Facciamo strumenti piccoli. Ognuno fa <em>una cosa sola</em>, e la fa bene. Ti aiutano a finire prima, poi ti lasciano andare.",
             manifesto_label="Cosa facciamo",
-            jo_kind="estensione per Chrome",
+            jo_kind="Estensione per Chrome",
             steps=["Apri un video.", "Il feed vuole il prossimo.", "JustOne. lo ferma.", "Guardane uno. Non il prossimo."],
             jo_sub="Rotella, touchpad, frecce, swipe, pulsanti avanti, scorrimento automatico: ogni strada per il prossimo video è bloccata.",
             try_h="Prova tu.",
-            try_p="Trascina o usa la rotella dentro il telefono, come faresti con un feed. JustOne. conta ogni scroll che ti ha evitato, come nel suo popup.",
+            try_p="Trascina o usa la rotella dentro il telefono, come faresti con un feed. JustOne. conta ogni scroll che ti ha evitato, come fa nel suo popup.",
             try_unit="scroll evitati", try_btn="Prova a scorrere",
             rules_h="Sette regole, in ogni strumento", rules_p="Decidiamo le regole una volta e le applichiamo ovunque. Ogni strumento deve rispettarle tutte e sette.",
             rules_link="Leggi le sette regole",
-            prod_h="Una cosa sola, fatta bene", prod_all="Vedi tutti i prodotti",
+            prod_h="Un compito ciascuno", prod_all="Vedi tutti i prodotti",
             days_label="Segna i giorni", day="Giorno {n}", days_hint="Ogni giorno è un punto.",
             days_tally="{n} giorni su 28 · ogni giorno è un punto",
             reel_label="Prova il video successivo", clip="Video successivo {n}", reel_hint="Prova ad aprire il prossimo.",
             reel_tally="Tentativi: {n} · sempre fermato",
             name_h="Uti, usare. Bits, piccoli pezzi.",
             name_g1="uti · in latino, “usare”", name_g2="bits · piccoli pezzi utili",
-            name_link="La nostra storia",
+            name_link="Cosa vuol dire il nome",
         )
     ui = UI[lang]
     j, pt = PRODUCTS[lang]["justone"], PRODUCTS[lang]["punto"]
@@ -610,7 +612,7 @@ def home(lang):
   <h2 class="visually-hidden" id="name-title">{t["name_h"]}</h2>
   <div class="name-row" aria-hidden="true"><span class="uti">UTI</span><span class="bits">BITS</span><span class="sq"></span></div>
   <div class="gloss"><span>{t["name_g1"]}</span><span>{t["name_g2"]}</span></div>
-  <p class="name-link"><a class="link" href="{p}/about/">{t["name_link"]}</a></p>
+  <p class="name-link"><a class="link" href="{p}/about/#name">{t["name_link"]}</a></p>
 </section>
 
 {cta_band(lang)}"""
@@ -625,30 +627,30 @@ def products(lang):
     j, pt = PRODUCTS[lang]["justone"], PRODUCTS[lang]["punto"]
     if lang == "en":
         t = dict(
-            title="Our products, UTIBITS.", desc="The tools made by UTIBITS.: JustOne., a browser extension that stops endless short videos, and Punto., an app in development.",
+            title="Our products, UTIBITS.", desc="The tools made by UTIBITS.: JustOne., a browser extension that stops the endless scroll of short videos, and Punto., an iPhone app in development.",
             h1="Our products", lede="Each one does one job well, and all follow the same rules.",
             j_p="JustOne. lets you watch the short video you opened, and stops the scroll to the next one. It works on YouTube Shorts, Instagram Reels, TikTok and Facebook Reels.",
-            j_checks=["Wheel, touchpad, keys, swipe and autoscroll, all stopped", "Loosening the rules waits until midnight", "Nothing leaves your browser"],
+            j_checks=["Wheel, touchpad, keys, swipe, autoscroll: all blocked", "Looser rules start at midnight", "No servers, no network requests"],
             j_links=[("Support", "/justone/support/"), ("Privacy", "/justone/privacy/")],
             pt_p="Punto. brings habits, focus sessions and countdowns into one place, and turns every day into a dot. We will share more when it is ready.",
             pt_checks=["Habits, focus sessions and countdowns", "Every day is a dot"],
             plat_h="Where our tools live", plat_p="Each tool goes where it is needed. One at a time.",
-            plats=[("browser", "Browser extensions", "JustOne. is the first."), ("phone", "Phone and tablet apps", "Punto. is the first, in development."),
+            plats=[("browser", "Browser extensions", "JustOne. is the first."), ("phone", "Phone and tablet apps", "Punto. is the first: for iPhone, in development."),
                    ("computer", "Computer programs", "Planned."), ("web", "Sites and web apps", "Planned.")],
             cta_h="A problem a tool could solve?", cta_p="Tell us about it. When no tool really solves a problem, we build one that does, and share it.",
             cta_b="Share an idea",
         )
     else:
         t = dict(
-            title="I nostri prodotti, UTIBITS.", desc="Gli strumenti di UTIBITS.: JustOne., l'estensione che ferma i video brevi senza fine, e Punto., un'app in sviluppo.",
+            title="I nostri prodotti, UTIBITS.", desc="Gli strumenti di UTIBITS.: JustOne., l'estensione che ferma lo scorrimento infinito dei video brevi, e Punto., un'app per iPhone in sviluppo.",
             h1="I nostri prodotti", lede="Ognuno fa bene una cosa sola, e tutti seguono le stesse regole.",
             j_p="JustOne. ti lascia guardare il video breve che hai aperto, e ferma lo scorrimento verso il successivo. Funziona su YouTube Shorts, Instagram Reels, TikTok e Facebook Reels.",
-            j_checks=["Rotella, touchpad, tasti, swipe e scorrimento automatico, tutti fermati", "Allentare le regole aspetta la mezzanotte", "Niente esce dal tuo browser"],
+            j_checks=["Bloccati rotella, touchpad, tasti, swipe e scorrimento automatico", "Allentare vale da mezzanotte", "Nessun server, nessuna richiesta di rete"],
             j_links=[("Supporto", "/justone/support/"), ("Privacy", "/justone/privacy/")],
             pt_p="Punto. riunisce abitudini, sessioni di concentrazione e conti alla rovescia in un unico posto, e trasforma ogni giorno in un punto. Ne racconteremo di più quando sarà pronto.",
             pt_checks=["Abitudini, concentrazione e conti alla rovescia", "Ogni giorno è un punto"],
             plat_h="Dove vivono i nostri strumenti", plat_p="Ogni strumento va dove serve. Uno alla volta.",
-            plats=[("browser", "Estensioni per il browser", "JustOne. è la prima."), ("phone", "App per telefono e tablet", "Punto. è la prima, in sviluppo."),
+            plats=[("browser", "Estensioni per il browser", "JustOne. è la prima."), ("phone", "App per telefono e tablet", "Punto. è la prima: per iPhone, in sviluppo."),
                    ("computer", "Programmi per computer", "In programma."), ("web", "Siti e web app", "In programma.")],
             cta_h="Un problema che uno strumento potrebbe risolvere?", cta_p="Raccontacelo. Quando nessuno strumento risolve davvero un problema, ne costruiamo uno che lo fa, e lo condividiamo.",
             cta_b="Proponi un'idea",
@@ -710,7 +712,7 @@ def about(lang):
     if lang == "en":
         t = dict(
             title="About us, UTIBITS.", desc="Who we are: UTIBITS., a small studio founded in November 2026 by Lorenzo Cuoco. Our name, our idea and the seven rules every tool follows.",
-            h1="A home for small, useful tools.", lede="We make simple tools that solve everyday problems with minimal effort.",
+            h1="A home for small, useful tools.", lede="We make simple tools that solve everyday problems with as little effort from you as possible.",
             cta="Our seven rules", cta2="Write to us",
             name_h="What our name means",
             parts=[("UTI", False, "<strong>uti</strong> is Latin for “to use”. It is where words like <em>useful</em> and <em>utility</em> come from."),
@@ -719,20 +721,20 @@ def about(lang):
             name_sum="Put together: small tools, made to be used. Nothing more.",
             idea_h="Why we started",
             idea=["UTIBITS. gives a common home to different projects that share the same principles. Each tool solves a different problem, but they all follow the same rules: simplicity, order, and respect for your time and your data.",
-                  "Bringing them under one name gives you a clear point of reference: when a tool carries the UTIBITS. name, you already know what to expect, and you know you can count on it."],
-            quote="When a tool doesn't really solve a problem, we build one that does, and make it available to anyone with the same problem.",
+                  "When a tool carries the UTIBITS. name, you know what to expect from it, and that you can count on it."],
+            quote="When no tool really solves a problem, we build one that does, and make it available to anyone with the same problem.",
             mv=[("idea", "What we do", "Simple, well-ordered digital tools for everyday problems. Each one covers one area well, with no extra features to distract you. No subscriptions, no ads, no pushy notifications."),
                 ("improve", "Where we are going", "A collection of tools that belong together, that you recognise at first glance, and that show software can be useful, honest and pleasant without asking for your attention or your data.")],
             rules_h="Seven rules, in every tool", rules_p="Every rule comes with a question. If the answer is no, the choice changes.",
             prom_h="What you can count on", prom_p="Few promises, always kept.",
             who_h="Who is behind it",
             who="UTIBITS. was founded in November 2026 by Lorenzo Cuoco, who is also its developer.",
-            who_p="We are small on purpose: the same person who builds the tools reads your emails. Our answers are signed The UTIBITS. team.",
+            who_p="We are small on purpose: the same person who builds the tools reads your emails. Our answers are signed “The UTIBITS. team”.",
         )
     else:
         t = dict(
             title="Chi siamo, UTIBITS.", desc="Chi siamo: UTIBITS., un piccolo studio fondato a novembre 2026 da Lorenzo Cuoco. Il nostro nome, la nostra idea e le sette regole di ogni strumento.",
-            h1="Una casa per piccoli strumenti utili.", lede="Creiamo strumenti semplici che risolvono problemi di tutti i giorni con il minimo sforzo.",
+            h1="Una casa per piccoli strumenti utili.", lede="Creiamo strumenti semplici che risolvono problemi di tutti i giorni con il minimo sforzo da parte tua.",
             cta="Le sette regole", cta2="Scrivici",
             name_h="Cosa vuol dire il nostro nome",
             parts=[("UTI", False, "<strong>uti</strong> in latino vuol dire “usare”. Da qui vengono parole come <em>utile</em> e <em>utilità</em>."),
@@ -741,15 +743,15 @@ def about(lang):
             name_sum="Messi insieme: piccoli strumenti, fatti per essere usati. Niente di più.",
             idea_h="Perché siamo nati",
             idea=["UTIBITS. dà una casa comune a progetti diversi che condividono gli stessi principi. Ogni strumento risolve un problema diverso, ma tutti seguono le stesse regole: semplicità, ordine, rispetto del tuo tempo e dei tuoi dati.",
-                  "Riunirli sotto un unico nome ti dà un riferimento chiaro: quando uno strumento porta la firma UTIBITS., sai già cosa aspettarti e sai di poterci contare."],
-            quote="Quando uno strumento non risolve davvero un problema, ne costruiamo uno che lo fa, e lo rendiamo disponibile a chiunque abbia lo stesso problema.",
+                  "Quando uno strumento porta la firma UTIBITS., sai cosa aspettarti e sai di poterci contare."],
+            quote="Quando nessuno strumento risolve davvero un problema, ne costruiamo uno che lo fa e lo mettiamo a disposizione di chi ha lo stesso problema.",
             mv=[("idea", "Cosa facciamo", "Strumenti digitali semplici e ordinati per i problemi di tutti i giorni. Ognuno copre bene un ambito, senza funzioni superflue che distraggono. Niente abbonamenti, niente pubblicità, niente notifiche invadenti."),
                 ("improve", "Dove vogliamo arrivare", "Una raccolta di strumenti coerenti tra loro, che si riconoscono al primo sguardo e che dimostrano che il software può essere utile, onesto e piacevole senza chiederti attenzione o dati.")],
             rules_h="Sette regole, in ogni strumento", rules_p="Ogni regola ha una domanda di controllo. Se la risposta è no, la scelta si cambia.",
             prom_h="Su cosa puoi contare", prom_p="Poche promesse, mantenute sempre.",
             who_h="Chi c'è dietro",
             who="UTIBITS. è stato fondato a novembre 2026 da Lorenzo Cuoco, che ne è anche lo sviluppatore.",
-            who_p="Siamo piccoli per scelta: chi costruisce gli strumenti è anche chi legge le tue email. Le nostre risposte sono firmate Il team UTIBITS.",
+            who_p="Siamo piccoli per scelta: chi costruisce gli strumenti è anche chi legge le tue email. Le nostre risposte sono firmate “Il team UTIBITS.”",
         )
     parts = ""
     for i, (word, dot, gloss) in enumerate(t["parts"]):
@@ -816,25 +818,25 @@ def contact(lang):
     p = prefix(lang)
     if lang == "en":
         t = dict(
-            title="Contact, UTIBITS.", desc="Write to UTIBITS.: help with a tool, ideas, privacy questions or anything else. We reply in a day or two.",
-            h1="Write to us", lede="Every email gets a real answer, usually in a day or two.",
+            title="Contact, UTIBITS.", desc="Write to UTIBITS.: help with a tool, ideas, privacy questions or anything else. We reply as soon as we can.",
+            h1="Write to us", lede="A person reads every email and answers as soon as possible.",
             cards=[("help", "Help with a tool", "support@utibits.com", "Something not working, or a question about JustOne."),
                    ("idea", "Ideas and feedback", "feedback@utibits.com", "A feature you would like, or a problem a tool could solve."),
                    ("lock", "Privacy", "privacy@utibits.com", "Questions about your data and our privacy policies."),
                    ("studio", "The studio", "bit@utibits.com", "Everything else.")],
-            more_h="Before you write", more=[("help", "Using JustOne.?", f'Many answers are already on its <a href="{p}/justone/support/">support page</a>.'),
+            more_h="Before you write", more=[("help", "If you use JustOne.", f'Many answers are already on its <a href="{p}/justone/support/">support page</a>.'),
                                              ("message", "Italian or English", "Write in the language you prefer. We answer in the same one."),
-                                             ("lock", "Nothing to sign up for", "We never ask for an account to answer you.")],
+                                             ("lock", "No account needed", "We never ask for an account to answer you.")],
         )
     else:
         t = dict(
-            title="Contatti, UTIBITS.", desc="Scrivi a UTIBITS.: aiuto con uno strumento, idee, domande sulla privacy o altro. Rispondiamo in un giorno o due.",
-            h1="Scrivici", lede="Ogni email riceve una risposta vera, di solito in un giorno o due.",
+            title="Contatti, UTIBITS.", desc="Scrivi a UTIBITS.: aiuto con uno strumento, idee, domande sulla privacy o altro. Rispondiamo il prima possibile.",
+            h1="Scrivici", lede="Ogni email la legge una persona, che ti risponde il prima possibile.",
             cards=[("help", "Aiuto con uno strumento", "support@utibits.com", "Qualcosa non funziona, o una domanda su JustOne."),
                    ("idea", "Idee e suggerimenti", "feedback@utibits.com", "Una funzione che vorresti, o un problema che uno strumento potrebbe risolvere."),
                    ("lock", "Privacy", "privacy@utibits.com", "Domande sui tuoi dati e sulle nostre informative."),
                    ("studio", "Lo studio", "bit@utibits.com", "Per tutto il resto.")],
-            more_h="Prima di scrivere", more=[("help", "Usi JustOne.?", f'Molte risposte sono già nella sua <a href="{p}/justone/support/">pagina di supporto</a>.'),
+            more_h="Prima di scrivere", more=[("help", "Se usi JustOne.", f'Molte risposte sono già nella sua <a href="{p}/justone/support/">pagina di supporto</a>.'),
                                               ("message", "Italiano o inglese", "Scrivi nella lingua che preferisci. Rispondiamo nella stessa."),
                                               ("lock", "Nessuna iscrizione", "Non ti chiediamo mai un account per risponderti.")],
         )
@@ -869,57 +871,57 @@ def justone(lang):
             desc="JustOne. is a Chrome extension that lets you watch the short video you opened and stops scrolling to the next one. Free, private, no tracking.",
             h1="Watch one. Not the next.",
             lede="JustOne. stops the scroll to the next Short, Reel or TikTok.",
-            cta="Get it for Chrome", cta2="How it works",
+            cta="How to get it", cta2="How it works",
             how_h="Every way to the next video, stopped",
             stops=[("mouse", "Mouse wheel"), ("touchpad", "Touchpad"), ("keys", "Arrow and Page keys"), ("swipe", "Swipe"), ("next", "Next buttons"), ("auto", "Autoscroll")],
             how_after="The video you opened keeps working: play, pause, sound, likes and comments. If it changes anyway, JustOne. brings you back.",
-            feeds_h="Four short-video feeds", feeds_p="Their mobile layouts too. Home feeds, profiles, search and messages stay free.",
+            feeds_h="Four short-video feeds", feeds_p="Home feeds, profiles, search and messages stay free.",
             feeds=["YouTube Shorts", "Instagram Reels", "TikTok", "Facebook Reels"],
             react_h="You choose how it says stop",
             reactions=[("block", "Block", "Scrolling stops and a short notice appears in the middle of the video."),
                        ("back", "Go back", "You return to the page you came from."),
                        ("message", "Your message", "A pop-up with a reminder you write asks what to do.")],
             glance_h="Everything at a glance", glance_cap="The JustOne. popup, in the browser toolbar.",
-            glance=[("chart", "Scrolls avoided", "Today, and over the last 7 days."), ("flame", "Your streak", "Days in a row in strict mode, and your best."), ("toggle", "Every site", "On or off, one list.")],
+            glance=[("chart", "Scrolls avoided", "Today, and over the last 7 days."), ("flame", "Your streak", "Days in a row in strict mode, and your best."), ("toggle", "Your sites", "Which ones are on, in one list.")],
             unlock_h="Giving in takes a night", unlock_cap="All settings, on one page.",
-            points=[("time", "Short breaks, in minutes or in videos", "With a daily limit you choose. There are none until you set one."),
-                    ("moon", "Loosening waits until midnight", "Turning a site off or raising a limit applies from the next day. Stricter changes apply at once."),
-                    ("lock", "Strict mode", "No breaks at all. Every day it stays on adds to your streak.")],
-            priv_h="Nothing leaves your browser",
-            priv_p="No servers, no accounts, no analytics. Your settings stay in your browser and your statistics on your device.",
+            points=[("time", "Short unlocks, in minutes or in videos", "With a daily limit you choose. There are none until you set one."),
+                    ("moon", "Looser rules start at midnight", "Turning a site off or raising a limit applies from the next day. Stricter changes apply at once."),
+                    ("lock", "Strict mode", "No unlocks and no looser rules. Every day it stays on adds to your streak.")],
+            priv_h="Your data stays yours",
+            priv_p="No servers, no accounts, no analytics: JustOne. makes no network requests. Your settings stay in your browser (if you use Chrome sync, Chrome copies them to your other devices), and your statistics stay on this device.",
             priv_link="Read the privacy policy",
             inst_h="Get JustOne.", inst_p="Free, for Google Chrome on a computer, in English and Italian.",
             inst_fill="Chrome Web Store link coming with the release",
-            inst_help="Questions first?", inst_help_link="Read the answers",
+            inst_help="Have a question?", inst_help_link="Read the answers",
         )
     else:
         t = dict(
             title="JustOne. Guardane uno. Non il prossimo.",
-            desc="JustOne. è un'estensione per Chrome che ti lascia guardare il video breve che hai aperto e blocca il passaggio al successivo. Gratuita, privata, senza tracciamento.",
+            desc="JustOne. è un'estensione per Chrome: guardi il video breve che hai aperto, il passaggio al successivo resta bloccato. Gratuita, senza tracciamento.",
             h1="Guardane uno. Non il prossimo.",
             lede="JustOne. ferma lo scorrimento verso il prossimo Short, Reel o TikTok.",
-            cta="Installalo su Chrome", cta2="Come funziona",
+            cta="Come averlo", cta2="Come funziona",
             how_h="Ogni strada per il prossimo video, bloccata",
             stops=[("mouse", "Rotella del mouse"), ("touchpad", "Touchpad"), ("keys", "Frecce e tasti Pag"), ("swipe", "Swipe"), ("next", "Pulsanti avanti"), ("auto", "Scorrimento automatico")],
             how_after="Il video che hai aperto funziona come sempre: play, pausa, audio, like e commenti. Se cambia comunque, JustOne. ti riporta indietro.",
-            feeds_h="Quattro feed di video brevi", feeds_p="Anche nelle versioni mobili. Home, profili, ricerca e messaggi restano liberi.",
+            feeds_h="Quattro feed di video brevi", feeds_p="Home, profili, ricerca e messaggi restano liberi.",
             feeds=["YouTube Shorts", "Instagram Reels", "TikTok", "Facebook Reels"],
             react_h="Scegli tu come ti ferma",
             reactions=[("block", "Blocca", "Lo scorrimento si ferma e compare un breve avviso al centro del video."),
                        ("back", "Torna indietro", "Torni alla pagina da cui eri entrato."),
                        ("message", "Il tuo messaggio", "Un pop-up con un promemoria scritto da te ti chiede cosa fare.")],
             glance_h="Tutto a colpo d'occhio", glance_cap="Il popup di JustOne., nella barra del browser.",
-            glance=[("chart", "Scroll evitati", "Oggi e negli ultimi 7 giorni."), ("flame", "La tua serie", "Giorni di fila in modalità rigorosa, e il record."), ("toggle", "Ogni sito", "Attivo o spento, in un elenco.")],
+            glance=[("chart", "Scroll evitati", "Oggi e negli ultimi 7 giorni."), ("flame", "La tua serie", "Giorni di fila in modalità rigorosa, e il record."), ("toggle", "I tuoi siti", "Quali sono attivi, in un elenco.")],
             unlock_h="Cedere costa una notte", unlock_cap="Tutte le impostazioni, in una pagina.",
-            points=[("time", "Pause brevi, a minuti o a video", "Con un limite giornaliero scelto da te. Finché non lo imposti, non ce ne sono."),
-                    ("moon", "Allentare aspetta la mezzanotte", "Spegnere un sito o alzare un limite vale dal giorno dopo. Le modifiche più severe valgono subito."),
-                    ("lock", "Modalità rigorosa", "Nessuna pausa. Ogni giorno in cui resta accesa allunga la tua serie.")],
-            priv_h="Niente esce dal tuo browser",
-            priv_p="Niente server, niente account, niente statistiche d'uso. Le impostazioni restano nel tuo browser e le statistiche sul tuo dispositivo.",
+            points=[("time", "Sblocchi brevi, a minuti o a video", "Con un limite giornaliero scelto da te. Finché non lo imposti, non ce ne sono."),
+                    ("moon", "Allentare vale da mezzanotte", "Spegnere un sito o alzare un limite vale dal giorno dopo. Le modifiche più severe valgono subito."),
+                    ("lock", "Modalità rigorosa", "Niente sblocchi e niente regole più morbide. Ogni giorno in cui resta accesa allunga la tua serie.")],
+            priv_h="I tuoi dati restano tuoi",
+            priv_p="Niente server, account o statistiche d'uso: JustOne. non fa richieste di rete. Le impostazioni restano nel tuo browser (se usi la sincronizzazione di Chrome, Chrome le copia sugli altri tuoi dispositivi) e le statistiche su questo dispositivo.",
             priv_link="Leggi l'informativa sulla privacy",
             inst_h="Installa JustOne.", inst_p="Gratuito, per Google Chrome su computer, in italiano e in inglese.",
             inst_fill="Il link al Chrome Web Store arriva con l'uscita",
-            inst_help="Prima qualche domanda?", inst_help_link="Leggi le risposte",
+            inst_help="Hai qualche domanda?", inst_help_link="Leggi le risposte",
         )
     # The product page pattern (the base for the next products): a lead on the night field with the product
     # working, what it stops, where it works, the choices, two screenshots on the product colour, the privacy
@@ -1013,10 +1015,10 @@ def justone(lang):
 
 SUMMARY = {
     ("en", "privacy"): [("lock", "No data collected", "No accounts, no ads, no analytics, no tracking."),
-                        ("computer", "It stays on your device", "Settings and counts live in your browser, nowhere else."),
+                        ("computer", "It stays in your browser", "Settings stay in your browser, counts on this device. Browser sync, if you use it, works as described below."),
                         ("trash", "Remove it, and it is gone", "Uninstalling JustOne. deletes what it kept.")],
     ("it", "privacy"): [("lock", "Nessun dato raccolto", "Niente account, pubblicità, statistiche o tracciamento."),
-                        ("computer", "Resta sul tuo dispositivo", "Impostazioni e conteggi vivono nel tuo browser, e basta."),
+                        ("computer", "Resta nel tuo browser", "Le impostazioni restano nel browser, i conteggi su questo dispositivo. La sincronizzazione del browser, se la usi, funziona come spiegato sotto."),
                         ("trash", "Lo rimuovi, e sparisce", "Disinstallare JustOne. cancella ciò che aveva salvato.")],
     ("en", "terms"): [("check", "Free, for personal use", "On your own devices, for yourself."),
                       ("doc", "Provided as is", "We work to keep it running well, without guarantees."),
@@ -1024,10 +1026,10 @@ SUMMARY = {
     ("it", "terms"): [("check", "Gratis, per uso personale", "Sui tuoi dispositivi, per te."),
                       ("doc", "Così com'è", "Lavoriamo perché funzioni bene, senza garanzie."),
                       ("law", "I tuoi diritti restano", "Valgono le norme per i consumatori del tuo paese.")],
-    ("en", "support"): [("mail", "Write to support", 'At <a href="mailto:support@utibits.com">support@utibits.com</a>. We reply within 48 hours.'),
+    ("en", "support"): [("mail", "Write to support", 'At <a href="mailto:support@utibits.com">support@utibits.com</a>. We reply as soon as we can.'),
                         ("idea", "Ideas welcome", 'Send them to <a href="mailto:feedback@utibits.com">feedback@utibits.com</a>.'),
                         ("help", "Answers below", "The most common questions, one click away.")],
-    ("it", "support"): [("mail", "Scrivi al supporto", 'A <a href="mailto:support@utibits.com">support@utibits.com</a>. Rispondiamo entro 48 ore.'),
+    ("it", "support"): [("mail", "Scrivi al supporto", 'A <a href="mailto:support@utibits.com">support@utibits.com</a>. Rispondiamo il prima possibile.'),
                         ("idea", "Idee benvenute", 'Mandale a <a href="mailto:feedback@utibits.com">feedback@utibits.com</a>.'),
                         ("help", "Risposte qui sotto", "Le domande più frequenti, a un clic.")],
 }
@@ -1183,7 +1185,7 @@ def privacy(lang):
 <p>Lo store da cui scarichi l'estensione può raccogliere informazioni sul download e sul funzionamento (per esempio statistiche anonime o segnalazioni di errore) secondo la propria informativa. Si tratta di dati gestiti dallo store, non da noi.</p>
 
 <h2>Cancellare i tuoi dati</h2>
-<p>Puoi cancellare tutto in qualsiasi momento rimuovendo JustOne. dal browser: dato che i dati sono solo sul tuo dispositivo, spariscono con lui. Una copia sincronizzata dal browser segue quel servizio: puoi cancellarla insieme agli altri dati sincronizzati.</p>
+<p>Puoi cancellare tutto in qualsiasi momento rimuovendo JustOne. dal browser: dato che i dati sono solo sul tuo dispositivo, spariscono insieme all'estensione. Una copia sincronizzata dal browser segue quel servizio: puoi cancellarla insieme agli altri dati sincronizzati.</p>
 
 <h2>Bambini</h2>
 <p>JustOne. non raccoglie dati di nessuno, quindi neanche di bambini e ragazzi.</p>
@@ -1260,14 +1262,14 @@ def support(lang):
             ("What data does JustOne. collect?", 'None. See the <a href="/justone/privacy/">privacy policy</a>.'),
         ]
         head = "<h1>Support</h1>"
-        intro = '<p class="intro">Something not working, or a question? Write to <a href="mailto:support@utibits.com">support@utibits.com</a>: we reply within 48 hours. Ideas are welcome at <a href="mailto:feedback@utibits.com">feedback@utibits.com</a>.</p>'
+        intro = '<p class="intro">Something not working, or a question? Write to <a href="mailto:support@utibits.com">support@utibits.com</a>: we reply as soon as we can. Ideas are welcome at <a href="mailto:feedback@utibits.com">feedback@utibits.com</a>.</p>'
         faq_h = "<h2>Frequently asked questions</h2>"
         title, desc = "JustOne. support", "Help and answers about JustOne.: unlocking, strict mode, supported sites and privacy."
     else:
         qa = [
             ("Posso ancora guardare Shorts, Reels e TikTok?", "Sì. Ogni video che apri, da un link, una chat, una ricerca o una miniatura, si guarda normalmente, con audio, like e commenti. JustOne. ferma solo il passaggio al successivo."),
             ("Come sblocco lo scorrimento per un po'?", "Clicca l'icona di JustOne. nella barra e premi il pulsante di sblocco. Gli sblocchi sono disattivati finché non li imposti: scegli quanti ne vuoi al giorno, e se durano qualche minuto o qualche video, in <strong>Tutte le impostazioni</strong>. Alzare un limite vale dalla mezzanotte."),
-            ("Perché una modifica aspetta la mezzanotte?", "Le modifiche che allentano il blocco (spegnere un sito, alzare un limite, cambiare tipo di sblocco) valgono dalla mezzanotte, così sbloccare non costa mai un clic. Puoi annullare una modifica in attesa quando vuoi; quelle che rendono il blocco più severo valgono subito."),
+            ("Perché una modifica aspetta la mezzanotte?", "Le modifiche che allentano il blocco (spegnere un sito, alzare un limite, cambiare tipo di sblocco) valgono dalla mezzanotte, così per sbloccare non basta mai un clic. Puoi annullare una modifica in attesa quando vuoi; quelle che rendono il blocco più severo valgono subito."),
             ("Come spengo la modalità rigorosa?", "In <strong>Tutte le impostazioni</strong> premi <strong>Spegni la modalità rigorosa</strong> e conferma. La serie torna a zero; il record resta."),
             ("I commenti, la descrizione o una chat non scorrono", "Dovrebbero: JustOne. lascia scorrere ogni parte della pagina tranne il feed dei video. Se una non scorre, scrivici indicando il sito e cosa stavi facendo."),
             ("JustOne. ha smesso di funzionare su un sito", "I siti cambiano le loro pagine ogni tanto e JustOne. può aver bisogno di un aggiornamento. Controlla che il sito sia attivo in <strong>Tutte le impostazioni</strong>, ricarica la scheda e, se ancora non blocca, scrivici: lo sistemiamo nella versione successiva."),
@@ -1275,7 +1277,7 @@ def support(lang):
             ("Quali dati raccoglie JustOne.?", 'Nessuno. Vedi l\'<a href="/it/justone/privacy/">informativa sulla privacy</a>.'),
         ]
         head = "<h1>Supporto</h1>"
-        intro = '<p class="intro">Qualcosa non funziona o hai una domanda? Scrivi a <a href="mailto:support@utibits.com">support@utibits.com</a>: rispondiamo entro 48 ore. Le idee sono benvenute a <a href="mailto:feedback@utibits.com">feedback@utibits.com</a>.</p>'
+        intro = '<p class="intro">Qualcosa non funziona o hai una domanda? Scrivi a <a href="mailto:support@utibits.com">support@utibits.com</a>: rispondiamo il prima possibile. Le idee sono benvenute a <a href="mailto:feedback@utibits.com">feedback@utibits.com</a>.</p>'
         faq_h = "<h2>Domande frequenti</h2>"
         title, desc = "Supporto di JustOne.", "Aiuto e risposte su JustOne.: sblocchi, modalità rigorosa, siti supportati e privacy."
     items = "\n".join(f"<h3>{q}</h3>\n<p>{a}</p>" for q, a in qa)
