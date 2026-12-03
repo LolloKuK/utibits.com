@@ -7,7 +7,6 @@ Texts follow the UTIBITS. voice (01-identita/identita.md): "we" for the studio, 
 reader, no emoji, no exclamation marks, no names of other companies except where needed to
 say where a product works.
 """
-import random
 import re
 from pathlib import Path
 
@@ -18,6 +17,12 @@ UPDATED = {"en": "November 20, 2026", "it": "20 novembre 2026"}
 LOGO = (
     '<picture><source srcset="/assets/logo/logo-orizzontale-scuro.svg" media="(prefers-color-scheme: dark)">'
     '<img src="/assets/logo/logo-orizzontale-chiaro.svg" alt="" width="174" height="26"></picture>'
+)
+# The header wordmark, inline so it can fold: the letters after the U step back, the dot hops to the U
+# and the U becomes the symbol (site.css, .scrolled). Paths from logo-orizzontale-chiaro.svg, in currentColor.
+WORDMARK = (
+    '<svg class="wm" viewBox="0 -8 632 116" width="131" height="24" aria-hidden="true">'
+    '<path class="wm-u" fill="currentColor" d="M53.84 102.47Q40 102.47 30.62 97.19Q21.23 91.92 16.37 82.33Q11.51 72.74 11.51 60V0H27.95V61.37Q27.95 69.04 30.96 74.93Q33.97 80.82 39.73 84.04Q45.48 87.26 53.84 87.26Q62.19 87.26 67.88 84.11Q73.56 80.96 76.58 75.07Q79.59 69.18 79.59 61.37V0H96.03V60Q96.03 72.74 91.23 82.33Q86.44 91.92 77.05 97.19Q67.67 102.47 53.84 102.47Z"/><g class="wm-rest" fill="currentColor"><path d="M148.55 100V11.78H164.99V100ZM118.96 14.52V0H194.71V14.52Z"/><path d="M219.7 100V0H236.14V100Z"/><path d="M284.82 100.55V86.85H311.26Q318.66 86.85 322.7 82.74Q326.74 78.63 326.74 71.51Q326.74 64.25 322.77 60.21Q318.79 56.16 311.26 56.16H284.82V45.75H309.62Q319.48 45.75 327.01 48.15Q334.55 50.55 338.93 56.03Q343.32 61.51 343.32 70.96V72.88Q343.32 81.64 339.55 87.88Q335.78 94.11 328.32 97.33Q320.85 100.55 309.62 100.55ZM271.26 100.55V-0.68H287.56V100.55ZM284.82 53.29V43.01H307.56Q315.37 43.01 319 38.84Q322.63 34.66 322.63 28.08Q322.63 21.37 319 17.19Q315.37 13.01 307.56 13.01H284.82V-0.68H305.51Q322.22 -0.68 330.71 6.37Q339.21 13.42 339.21 26.58V28.49Q339.21 37.81 334.89 43.29Q330.58 48.77 322.97 51.03Q315.37 53.29 305.51 53.29Z"/><path d="M373.23 100V0H389.67V100Z"/><path d="M444.38 100V11.78H460.82V100ZM414.79 14.52V0H490.55V14.52Z"/><path d="M548.55 102.47Q535.67 102.47 526.7 98.29Q517.73 94.11 513.07 86.78Q508.41 79.45 508.41 70.14H524.58Q524.58 74.38 526.9 78.49Q529.23 82.6 534.44 85.27Q539.64 87.95 548.55 87.95Q556.63 87.95 561.9 85.62Q567.18 83.29 569.71 79.45Q572.25 75.62 572.25 70.96Q572.25 65.21 567.32 61.58Q562.38 57.95 552.52 57.12L542.52 56.16Q528.68 55.07 520.47 47.6Q512.25 40.14 512.25 27.95Q512.25 18.63 516.7 11.78Q521.15 4.93 529.23 1.03Q537.32 -2.88 548 -2.88Q558.96 -2.88 567.04 1.03Q575.12 4.93 579.58 11.99Q584.03 19.04 584.03 28.77H567.86Q567.86 24.38 565.74 20.48Q563.62 16.58 559.23 14.11Q554.85 11.64 548 11.64Q541.42 11.64 537.11 13.97Q532.79 16.3 530.6 20Q528.41 23.7 528.41 27.95Q528.41 33.01 532.25 36.92Q536.08 40.82 544.03 41.51L553.89 42.33Q564.44 43.15 572.18 46.78Q579.92 50.41 584.23 56.44Q588.55 62.47 588.55 70.96Q588.55 80.27 583.55 87.4Q578.55 94.52 569.58 98.49Q560.6 102.47 548.55 102.47Z"/></g><g class="wm-sym"><g transform="translate(13 0) scale(0.84746) translate(-48 -36)" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"><path d="M58 46 V106 A38 38 0 0 0 96 144 H106"/><path d="M134 46 V116"/></g></g><rect class="wm-dot" x="605.3" y="83.6" width="16.4" height="16.4" rx="1.5"/></svg>'
 )
 JUSTONE_ICON = "/assets/images/justone-icon.svg"
 PUNTO_ICON = "/assets/images/punto-icon.svg"
@@ -123,130 +128,65 @@ def icon(name, cls="icon"):
     )
 
 
-def tile(name):
-    return f'<span class="icon-tile">{icon(name)}</span>'
+# ---------------------------------------------------------------- marks and illustrations
+
+def cmark(cls="cmark"):
+    """Symbol C of the mark sheet: three bits and the full stop, like a word that ends."""
+    bits = "".join(f'<rect class="cb" x="{x}" y="0" width="26" height="32" rx="7"/>' for x in (0, 32, 64))
+    return f'<svg class="{cls}" viewBox="0 0 114 32" aria-hidden="true">{bits}<rect class="cd" x="98" y="16" width="16" height="16" rx="4"/></svg>'
 
 
-# ---------------------------------------------------------------- illustrations
+# The family from the mark sheet: one 3×3 grid of bits, each name fills it its own way.
+# k = ink, o = the orange one, g = an empty place still to come.
+FAMILY = {
+    "utibits": [("k", 0, 0), ("k", 0, 36), ("k", 0, 72), ("k", 36, 72), ("k", 72, 0), ("k", 72, 36), ("o", 72, 72)],
+    "justone": [("k", 36, 0), ("line",), ("g", 36, 36), ("g", 36, 72)],
+    "punto": [("k", c, r) for r in (0, 36) for c in (0, 36, 72)][:5] + [("o", 72, 36)] + [("g", c, 72) for c in (0, 36, 72)],
+}
 
-def bits_hero():
-    """Twenty-five bits settle into the U of the symbol, then the orange dot drops in."""
-    s, g, o = 56, 12, 16
-    u_path = [(0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (4, 2), (0, 3), (1, 3), (2, 3)]
-    dot = (4, 3)
-    rnd = random.Random(11)
+
+def family_mark(name):
     out = []
-    for r in range(5):
-        for c in range(5):
-            x, y = o + c * (s + g), o + r * (s + g)
-            if (r, c) == dot:
-                cls, d = "bit-dot", 1700
-            elif (r, c) in u_path:
-                cls, d = "bit-ink", 700 + u_path.index((r, c)) * 90
-            else:
-                cls, d = "bit", rnd.randint(0, 520)
-            dx, dy, rot = rnd.randint(-170, 170), rnd.randint(-220, 140), rnd.randint(-70, 70)
-            out.append(
-                f'<rect class="{cls}" x="{x}" y="{y}" width="{s}" height="{s}" rx="12" '
-                f'style="--x:{dx}px;--y:{dy}px;--r:{rot}deg;--d:{d}ms"/>'
-            )
-    return f'<svg class="bits" viewBox="0 0 360 360" aria-hidden="true">{"".join(out)}</svg>'
-
-
-def bits_shelf():
-    """Products page: the product icons on a shelf of bits, with empty places for the next ones."""
-    s, g, o = 96, 20, 12
-    rnd = random.Random(5)
-    out = []
-    cells = [(r, c) for r in range(3) for c in range(3)]
-    for i, (r, c) in enumerate(cells):
-        x, y = o + c * (s + g), o + r * (s + g)
-        dx, dy, rot = rnd.randint(-140, 140), rnd.randint(-180, 120), rnd.randint(-50, 50)
-        style = f'style="--x:{dx}px;--y:{dy}px;--r:{rot}deg;--d:{i * 70}ms"'
-        if (r, c) == (1, 0):
-            out.append(f'<image href="{JUSTONE_ICON}" x="{x}" y="{y}" width="{s}" height="{s}" {style}/>')
-        elif (r, c) == (1, 1):
-            out.append(f'<image href="{PUNTO_ICON}" x="{x}" y="{y}" width="{s}" height="{s}" {style}/>')
-        elif (r, c) in ((1, 2), (2, 1)):
-            out.append(f'<rect class="bit-empty" x="{x + 2}" y="{y + 2}" width="{s - 4}" height="{s - 4}" rx="22" {style}/>')
-        elif (r, c) == (2, 2):
-            out.append(f'<rect class="bit-dot" x="{x + 30}" y="{y + 30}" width="36" height="36" rx="6" style="--d:1200ms"/>')
+    for piece in FAMILY[name]:
+        if piece[0] == "line":
+            out.append('<rect class="fo fl" x="30" y="31" width="40" height="4" rx="2"/>')
+        elif name == "punto":
+            kind, x, y = piece
+            r = 13 if kind == "g" else 14
+            out.append(f'<circle class="f{kind}" cx="{x + 14}" cy="{y + 14}" r="{r}"/>')
         else:
-            out.append(f'<rect class="bit" x="{x}" y="{y}" width="{s}" height="{s}" rx="22" {style}/>')
-    return f'<svg class="bits" viewBox="0 0 372 372" aria-hidden="true">{"".join(out)}</svg>'
+            kind, x, y = piece
+            inset = 1 if kind == "g" else 0
+            out.append(f'<rect class="f{kind}" x="{x + inset}" y="{y + inset}" width="{28 - 2 * inset}" height="{28 - 2 * inset}" rx="6"/>')
+    return f'<svg class="fam" viewBox="0 0 100 100" aria-hidden="true">{"".join(out)}</svg>'
 
 
-def justone_art(uid):
-    """A phone: the video you opened, the next one locked; the feed tries to move and springs back."""
-    return f"""<svg class="jo-art" viewBox="0 0 320 380" aria-hidden="true">
-<defs><clipPath id="jo-clip-{uid}"><rect x="92" y="42" width="136" height="316" rx="16"/></clipPath></defs>
-<rect class="phone-frame" x="80" y="14" width="160" height="356" rx="30"/>
-<rect class="phone-notch" x="136" y="24" width="48" height="8" rx="4"/>
-<g clip-path="url(#jo-clip-{uid})"><g class="jo-feed">
-<rect class="jo-card" x="100" y="52" width="120" height="208" rx="14"/>
-<path class="jo-play" d="M150 136 L178 156 L150 176 Z"/>
-<rect class="jo-line" x="112" y="228" width="70" height="8" rx="4"/><rect class="jo-line" x="112" y="242" width="46" height="8" rx="4"/>
-<rect class="jo-next" x="100" y="276" width="120" height="208" rx="14"/>
-<rect class="jo-lock" x="146" y="318" width="28" height="22" rx="5"/><path class="jo-lock" d="M151 318 v-6 a9 9 0 0 1 18 0 v6"/>
-</g></g>
-<rect class="jo-stop" x="100" y="265" width="120" height="6" rx="3"/>
-<path class="jo-hint" d="M276 250 v-60 M262 204 l14 -14 14 14"/>
-</svg>"""
+def family_trio():
+    """Products: the three marks of the family, each on its own field."""
+    return ('<div class="trio" aria-hidden="true">'
+            f'<div class="ft ft-u">{family_mark("utibits")}<span>UTIBITS.</span></div>'
+            f'<div class="ft ft-j">{family_mark("justone")}<span>JustOne.</span></div>'
+            f'<div class="ft ft-p">{family_mark("punto")}<span>Punto.</span></div></div>')
 
 
-def punto_art():
-    """A month of dots: most days filled, today pulsing; a ring for a focus session."""
-    cols, rows = 7, 5
-    skip = {3, 9, 16, 22}
-    today = 26
-    dots = []
-    i = 0
-    for r in range(rows):
-        for c in range(cols):
-            n = r * cols + c
-            cx, cy = 74 + c * 29, 156 + r * 29
-            if n > today:
-                dots.append(f'<circle class="pt-empty" cx="{cx}" cy="{cy}" r="9"/>')
-            elif n in skip:
-                dots.append(f'<circle class="pt-empty" cx="{cx}" cy="{cy}" r="9"/>')
-            else:
-                cls = "pt-day pt-today" if n == today else "pt-day"
-                dots.append(f'<circle class="{cls}" cx="{cx}" cy="{cy}" r="9.5" style="--i:{i}"/>')
-                i += 1
-    return f"""<svg class="pt-art" viewBox="0 0 320 340" aria-hidden="true">
-<rect class="pt-card" x="40" y="40" width="240" height="284" rx="24"/>
-<rect class="pt-line" x="62" y="68" width="92" height="12" rx="6"/><rect class="pt-line" x="62" y="88" width="58" height="10" rx="5"/>
-<circle class="pt-ring-track" cx="236" cy="88" r="22"/>
-<path class="pt-ring-arc" d="M236 66 a22 22 0 1 1 -21.3 27.5"/>
-{"".join(dots)}
-</svg>"""
+def symbol_art(variant="night"):
+    """About: the UTIBITS. symbol on a tile; site.js draws it in. Variant "tray" lines a tray of bits up with
+    the strokes (the cells sit on the two stems and the bottom of the U)."""
+    tray = ""
+    box = "28 16 136 158"
+    if variant == "tray":
+        box = "1 11 190 190"
+        tray = "".join(f'<rect class="sym-cell" x="{x - 15}" y="{y - 15}" width="30" height="30" rx="7"/>'
+                       for y in (30, 68, 106, 144, 182) for x in (20, 58, 96, 134, 172))
+    return (f'<div class="sym-tile v-{variant}" aria-hidden="true"><svg class="sym" viewBox="{box}">{tray}'
+            '<path class="sym-stroke" d="M58 46 V106 A38 38 0 0 0 96 144 H106"/>'
+            '<path class="sym-stroke" d="M134 46 V116"/>'
+            '<rect class="sym-dot" x="124" y="134" width="20" height="20" rx="3"/></svg></div>')
 
 
-def symbol_art():
-    """About: the UTIBITS. symbol draws itself on a faint grid."""
-    grid = "".join(f'<path class="sym-grid" d="M{x} 0V190"/>' for x in range(10, 200, 30))
-    grid += "".join(f'<path class="sym-grid" d="M0 {y}H192"/>' for y in range(10, 200, 30))
-    return f"""<svg class="sym" viewBox="0 0 192 190" aria-hidden="true">{grid}
-<path class="sym-stroke" pathLength="1" d="M58 46 V106 A38 38 0 0 0 96 144 H106"/>
-<path class="sym-stroke second" pathLength="1" d="M134 46 V116"/>
-<rect class="sym-dot" x="124" y="134" width="20" height="20" rx="3"/>
-</svg>"""
-
-
-def key_art(name):
-    """Documents and contact: tiles around one dark key tile with an icon, and the orange bit."""
-    rnd = random.Random(name)
-    out = []
-    pos = [(0, 0), (1, 0), (2, 0), (0, 1), (0, 2), (2, 2)]
-    for i, (c, r) in enumerate(pos):
-        x, y = 10 + c * 84, 10 + r * 84
-        dx, dy, rot = rnd.randint(-80, 80), rnd.randint(-80, 60), rnd.randint(-40, 40)
-        out.append(f'<rect class="bit" x="{x}" y="{y}" width="72" height="72" rx="16" style="--x:{dx}px;--y:{dy}px;--r:{rot}deg;--d:{i * 60}ms"/>')
-    out.append('<rect class="key bit-ink" x="94" y="94" width="72" height="72" rx="16" style="--x:0px;--y:30px;--r:0deg;--d:420ms"/>')
-    path = ICONS[name]
-    out.append(f'<g class="key-icon" transform="translate(106 106) scale(2)">{path}</g>')
-    out.append('<rect class="bit-dot" x="196" y="214" width="34" height="34" rx="6" style="--d:900ms"/>')
-    return f'<svg class="bits tile-art" viewBox="0 0 260 260" aria-hidden="true">{"".join(out)}</svg>'
+def bubble():
+    """Contact: a message that ends with the full stop. CSS types it in once (no script on this page)."""
+    return f'<div class="bubble" aria-hidden="true">{cmark()}</div>'
 
 
 def mini_phone():
@@ -254,10 +194,25 @@ def mini_phone():
             '<rect class="mini-video" x="7" y="8" width="34" height="38" rx="5"/><rect class="mini-next" x="7" y="52" width="34" height="18" rx="5"/></svg>')
 
 
-def corner_bits():
-    return ('<svg class="corner" viewBox="0 0 92 92" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="9"/>'
-            '<rect x="52" y="0" width="40" height="40" rx="9"/><rect x="0" y="52" width="40" height="40" rx="9"/>'
-            '<rect class="bit-dot" x="58" y="58" width="28" height="28" rx="5"/></svg>')
+def headline(text):
+    """A headline whose closing full stop becomes the orange square, as in the name."""
+    if text.endswith("."):
+        return f'{text[:-1]}<span class="sq"><span class="visually-hidden">.</span></span>'
+    return text
+
+
+def page_lead(h1, lede, actions, art, cls=""):
+    """The opening of an inner page: big headline and lede on the left, a picture on the right."""
+    return f"""<section class="page-lead {cls}" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="lead-text">
+      <h1 class="big" id="hero-title">{headline(h1)}</h1>
+      <p class="lede">{lede}</p>
+      <div class="actions">{actions}</div>
+    </div>
+    <div class="lead-art">{art}</div>
+  </div>
+</section>"""
 
 
 # ---------------------------------------------------------------- page frame
@@ -292,15 +247,17 @@ def header(lang, path, product=False):
     <ul>{"".join(subs)}</ul>
   </div>
 </nav>"""
+    # The nav sits after the header, not inside it: on wide screens both stick and share one row; on phones
+    # only the logo row sticks (and folds), while the links scroll away with the page.
     return f"""<a class="skip" href="#main">{ui["skip"]}</a>
 <header class="site-header" data-header>
   <div class="container">
-    <a class="brand" href="{p}/" aria-label="{ui["home_label"]}">{LOGO}</a>
-    <nav class="site-nav" aria-label="{ui["nav_label"]}">
-      <ul>{"".join(items)}</ul>
-    </nav>
+    <a class="brand" href="{p}/" aria-label="{ui["home_label"]}">{WORDMARK}</a>
   </div>
-</header>{sub}"""
+</header>
+<nav class="site-nav" aria-label="{ui["nav_label"]}">
+  <div class="container"><ul>{"".join(items)}</ul></div>
+</nav>{sub}"""
 
 
 def footer(lang, path, product=False):
@@ -339,13 +296,15 @@ def cta_band(lang, h=None, para=None, button=None, href=None):
     para = para or ui["cta_p"]
     button = button or ui["cta_b"]
     href = href or f"{prefix(lang)}/contact/"
-    return f"""<section class="cta-band" aria-labelledby="cta-title">
+    # The closing band on the night field, with symbol C (three bits and the full stop) on the right
+    return f"""<section class="end-band" aria-labelledby="cta-title">
   <div class="container">
-    <div class="cta-inner" data-reveal>
-      {corner_bits()}
-      <div><h2 class="section-head" id="cta-title">{h}</h2><p>{para}</p></div>
+    <div class="end-text">
+      <h2 class="big" id="cta-title">{h}</h2>
+      <p>{para}</p>
       <a class="button" href="{href}">{button}</a>
     </div>
+    {cmark()}
   </div>
 </section>"""
 
@@ -469,41 +428,42 @@ PRODUCTS = {
 }
 
 
-def tags(items):
-    return '<ul class="tags">' + "".join(f"<li>{t}</li>" for t in items) + "</ul>"
-
-
-def product_cards(lang):
-    """JustOne. leads, wide; Punto. waits beside it, small and quiet, as coming soon."""
-    p = prefix(lang)
-    j, pt = PRODUCTS[lang]["justone"], PRODUCTS[lang]["punto"]
-    return f"""<div class="products-feature">
-      <article class="card product-card justone" data-reveal>
-        <div class="art">{justone_art("card")}</div>
-        <div class="body">
-          <div class="product-head"><img src="{JUSTONE_ICON}" width="52" height="52" alt=""><h3 class="title">JustOne.</h3>{tags(j["tags"][:1])}</div>
-          <p class="tagline">{j["line"]}</p>
-          <p>{j["text"]}</p>
-          <div class="links"><a class="link" href="{p}/justone/">{j["cta"]}</a></div>
-        </div>
-      </article>
-      <article class="card product-card punto soon" data-reveal>
-        <div class="art">{punto_art()}</div>
-        <div class="body">
-          <div class="product-head"><img src="{PUNTO_ICON}" width="40" height="40" alt=""><h3 class="title">Punto.</h3>{tags([pt["soon"]])}</div>
-          <p class="tagline">{pt["line"]}</p>
-          <p>{pt["text"]}</p>
-        </div>
-      </article>
-    </div>"""
-
-
 def name_word(text, dot=False):
     d = '<span class="dot" aria-hidden="true"></span>' if dot else ""
     return f'<span class="name-word">{text}{d}</span>'
 
 
+def rules_track(lang):
+    """The seven rules as a sideways run of cards (home and about)."""
+    cards = "".join(
+        f'<li class="rule"><span class="n">{i + 1:02d}</span><h3>{name}</h3><p>{text}</p><p class="q">{question}</p></li>'
+        for i, (_, name, text, question) in enumerate(RULES[lang]))
+    return f'<ol class="track">{cards}</ol>'
+
+
 # ---------------------------------------------------------------- home
+
+def bit_mark():
+    """Home hero: the 5×5 tray of bits. The U of the symbol in ink, the orange dot, pale spare bits.
+    Static here; site.js scatters them over the screen and lets the scroll put them back."""
+    u_path = [(0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (4, 2), (0, 3), (1, 3), (2, 3)]
+    cells = []
+    for r in range(5):
+        for c in range(5):
+            cls = "b dot" if (r, c) == (4, 3) else "b ink" if (r, c) in u_path else "b"
+            cells.append(f'<span class="{cls}"><i></i></span>')
+    return f'<div class="mark">{"".join(cells)}</div>'
+
+
+PILL = {"en": "One is enough.", "it": "Uno basta."}
+
+
+def feed_phone(pill, attrs=""):
+    """A phone with a feed of three short videos and JustOne.'s stop line."""
+    clip = '<div class="clip"><span class="glyph"></span><span class="meta"><i></i><i></i></span></div>'
+    return (f'<div class="phone"{attrs} aria-hidden="true"><div class="screen"><div class="feed">{clip * 3}</div>'
+            f'<div class="stop"><span class="line"></span><span class="pill">{pill}</span></div></div></div>')
+
 
 def home(lang):
     p = prefix(lang)
@@ -514,13 +474,24 @@ def home(lang):
             h1="Useful bits. Nothing more.",
             lede="Simple tools for an ordered life, with no ads and no tracking.",
             cta="Meet our products", cta2="About us",
-            prod_h="Our products", prod_p="Each tool does one job well. They share the same rules, so once you know one, you know them all.",
-            prod_all="See all products",
+            caps=["Lots of loose pieces.", "Each one in its place.", "Together, something useful."], hint="Scroll",
+            manifesto="We make small tools. Each one does <em>one thing</em>, and does it well. No ads, no subscriptions, no tracking. They help you finish sooner. Then they let you go.",
+            manifesto_label="What we do",
+            jo_kind="Chrome extension",
+            steps=["Open a video.", "The feed wants the next one.", "JustOne. stops it.", "Watch one. Not the next."],
+            jo_sub="Mouse wheel, touchpad, arrow keys, swipes, next buttons, autoplay: every way to the next video is blocked.",
+            try_h="Try it.",
+            try_p="Drag, or use the wheel, inside the phone, as you would in a feed. JustOne. counts every scroll it saved you, like its popup does.",
+            try_unit="scrolls avoided", try_btn="Try to scroll",
             rules_h="Seven rules, in every tool", rules_p="We decide the rules once and apply them everywhere. Every tool has to pass all seven.",
             rules_link="Read the seven rules",
+            prod_h="One thing, done well", prod_all="See all products",
+            days_label="Mark the days", day="Day {n}", days_hint="Every day is a dot.",
+            days_tally="{n} days out of 28 · every day is a dot",
+            reel_label="Try the next video", clip="Next video {n}", reel_hint="Try to open the next one.",
+            reel_tally="Tries: {n} · stopped every time",
             name_h="Uti, to use. Bits, small pieces.",
-            name_p="Put together, our name says what we make: small tools, made to be used.",
-            name_g1="Latin for “to use”", name_g2="small, useful pieces",
+            name_g1="uti · Latin for “to use”", name_g2="bits · small, useful pieces",
             name_link="Our story",
         )
     else:
@@ -530,64 +501,116 @@ def home(lang):
             h1="Bit utili. Niente di più.",
             lede="Strumenti semplici per una vita più ordinata, senza pubblicità né tracciamento.",
             cta="Scopri i nostri prodotti", cta2="Chi siamo",
-            prod_h="I nostri prodotti", prod_p="Ogni strumento fa bene una cosa sola. Seguono tutti le stesse regole: imparato uno, sai già usare gli altri.",
-            prod_all="Vedi tutti i prodotti",
+            caps=["Tanti pezzi sparsi.", "Ognuno al suo posto.", "Ne nasce qualcosa di utile."], hint="Scorri",
+            manifesto="Facciamo strumenti piccoli. Ognuno fa <em>una cosa sola</em>, e la fa bene. Niente pubblicità, niente abbonamenti, niente tracciamento. Ti aiutano a finire prima. Poi ti lasciano andare.",
+            manifesto_label="Cosa facciamo",
+            jo_kind="estensione per Chrome",
+            steps=["Apri un video.", "Il feed vuole il prossimo.", "JustOne. lo ferma.", "Guardane uno. Non il prossimo."],
+            jo_sub="Rotella, touchpad, frecce, swipe, pulsanti avanti, scorrimento automatico: ogni strada per il prossimo video è bloccata.",
+            try_h="Prova tu.",
+            try_p="Trascina o usa la rotella dentro il telefono, come faresti con un feed. JustOne. conta ogni scroll che ti ha evitato, come nel suo popup.",
+            try_unit="scroll evitati", try_btn="Prova a scorrere",
             rules_h="Sette regole, in ogni strumento", rules_p="Decidiamo le regole una volta e le applichiamo ovunque. Ogni strumento deve rispettarle tutte e sette.",
             rules_link="Leggi le sette regole",
+            prod_h="Una cosa sola, fatta bene", prod_all="Vedi tutti i prodotti",
+            days_label="Segna i giorni", day="Giorno {n}", days_hint="Ogni giorno è un punto.",
+            days_tally="{n} giorni su 28 · ogni giorno è un punto",
+            reel_label="Prova il video successivo", clip="Video successivo {n}", reel_hint="Prova ad aprire il prossimo.",
+            reel_tally="Tentativi: {n} · sempre fermato",
             name_h="Uti, usare. Bits, piccoli pezzi.",
-            name_p="Messi insieme, il nostro nome dice cosa facciamo: piccoli strumenti, fatti per essere usati.",
-            name_g1="in latino, “usare”", name_g2="piccoli pezzi utili",
+            name_g1="uti · in latino, “usare”", name_g2="bits · piccoli pezzi utili",
             name_link="La nostra storia",
         )
-    chips = "".join(f'<li><span class="num">{i + 1:02d}</span><span>{n}</span></li>' for i, (_, n, _, _) in enumerate(RULES[lang]))
-    body = f"""<section class="hero tall" aria-labelledby="hero-title">
+    ui = UI[lang]
+    j, pt = PRODUCTS[lang]["justone"], PRODUCTS[lang]["punto"]
+    first, second = t["h1"].rstrip(".").split(". ", 1)
+    h1 = f'{first}.<br>{second}<span class="sq"><span class="visually-hidden">.</span></span>'
+    caps = "".join(f"<span>{c}</span>" for c in t["caps"])
+    steps = "".join(f"<p>{s}</p>" for s in t["steps"])
+    marked = {1, 2, 3, 5, 6, 8, 9, 10, 12}  # the first days of a month of Punto.: most kept, a few missed
+    days = "".join(f'<span{" class=on" if i in marked else ""}></span>' for i in range(1, 29))
+    body = f"""<section class="lead" aria-labelledby="hero-title">
   <div class="container">
-    <div class="hero-text">
-      <h1 class="display" id="hero-title">{t["h1"]}</h1>
+    <div class="lead-text">
+      <h1 class="big" id="hero-title">{h1}</h1>
       <p class="lede">{t["lede"]}</p>
       <div class="actions">
         <a class="button" href="{p}/products/">{t["cta"]}</a>
         <a class="button secondary" href="{p}/about/">{t["cta2"]}</a>
       </div>
     </div>
-    <div class="hero-art">{bits_hero()}</div>
+    <div class="stage" aria-hidden="true">
+      {bit_mark()}
+      <div class="caps">{caps}</div>
+    </div>
+  </div>
+  <span class="scroll-hint" aria-hidden="true">{t["hint"]} ↓</span>
+</section>
+
+<section class="manifesto" aria-label="{t["manifesto_label"]}">
+  <div class="container"><p data-words>{t["manifesto"]}</p></div>
+</section>
+
+<section class="jo-band" aria-labelledby="jo-title">
+  <div class="container jo-pin">
+    <div>
+      <p class="eyebrow"><img src="{JUSTONE_ICON}" width="28" height="28" alt="">JustOne. · {t["jo_kind"]}</p>
+      <h2 class="visually-hidden" id="jo-title">JustOne.</h2>
+      <div class="steps big">{steps}</div>
+      <p class="jo-sub">{t["jo_sub"]}</p>
+    </div>
+    {feed_phone(PILL[lang])}
+  </div>
+  <div class="container jo-try" data-demo hidden>
+    {feed_phone(PILL[lang], ' data-demo-phone')}
+    <div>
+      <h2 class="big">{t["try_h"]}</h2>
+      <p>{t["try_p"]}</p>
+      <p class="count"><b data-demo-count>0</b><span>{t["try_unit"]}</span></p>
+      <button class="button" type="button" data-demo-try>{t["try_btn"]}</button>
+    </div>
   </div>
 </section>
 
-<section class="section" id="products" aria-labelledby="products-title">
+<section class="rules-run" id="principles" aria-labelledby="rules-title">
+  <div class="container rules-head">
+    <h2 class="big" id="rules-title">{t["rules_h"]}</h2>
+    <div><p>{t["rules_p"]}</p><a class="link" href="{p}/about/#principles">{t["rules_link"]}</a></div>
+  </div>
+  {rules_track(lang)}
+</section>
+
+<section class="bento-wrap" id="products" aria-labelledby="products-title">
   <div class="container">
-    <div class="section-intro" data-reveal>
-      <h2 class="section-head" id="products-title">{t["prod_h"]}</h2>
-      <p>{t["prod_p"]}</p>
+    <h2 class="big" id="products-title">{t["prod_h"]}</h2>
+    <div class="bento">
+      <article class="tile t-jo">
+        <p class="kind">{" · ".join(j["tags"])}</p>
+        <h3 class="big">JustOne.</h3>
+        <p class="line">{j["line"]}</p>
+        <p>{j["text"]}</p>
+        <a class="button" href="{p}/justone/">{j["cta"]}</a>
+        <div class="reel" data-reel data-label="{t["reel_label"]}" data-clip="{t["clip"]}" data-tally="{t["reel_tally"]}" aria-hidden="true"><span class="rclip now"></span><span class="stopbar"></span>{'<span class="rclip"></span>' * 4}</div>
+        <p class="reel-cap" aria-live="polite">{t["reel_hint"]}</p>
+      </article>
+      <article class="tile t-pt">
+        <p class="soon">{pt["soon"]}</p>
+        <h3 class="big">Punto.</h3>
+        <p class="line">{pt["line"]}</p>
+        <p>{pt["text"]}</p>
+        <div class="days" data-days data-label="{t["days_label"]}" data-day="{t["day"]}" data-tally="{t["days_tally"]}" aria-hidden="true">{days}</div>
+        <p class="days-cap" aria-live="polite">{t["days_hint"]}</p>
+      </article>
     </div>
-    {product_cards(lang)}
-    <div class="section-foot"><a class="button secondary" href="{p}/products/">{t["prod_all"]}</a></div>
+    <p class="bento-foot"><a class="link" href="{p}/products/">{t["prod_all"]}</a></p>
   </div>
 </section>
 
-<section class="section night" id="principles" aria-labelledby="rules-title">
-  <div class="container">
-    <div class="section-intro" data-reveal>
-      <h2 class="section-head" id="rules-title">{t["rules_h"]}</h2>
-      <p>{t["rules_p"]}</p>
-    </div>
-    <ol class="rule-list" data-reveal>{chips}</ol>
-    <p class="section-foot"><a class="link" href="{p}/about/#principles">{t["rules_link"]}</a></p>
-  </div>
-</section>
-
-<section class="section" id="name" aria-labelledby="name-title">
-  <div class="container name-teaser">
-    <div class="copy" data-reveal>
-      <h2 class="section-head" id="name-title">{t["name_h"]}</h2>
-      <p>{t["name_p"]}</p>
-      <a class="link" href="{p}/about/">{t["name_link"]}</a>
-    </div>
-    <div class="name-stack" aria-hidden="true">
-      <div class="row" data-reveal style="--i:1">{name_word("UTI")}<span class="gloss">{t["name_g1"]}</span></div>
-      <div class="row" data-reveal style="--i:2">{name_word("BITS", dot=True)}<span class="gloss">{t["name_g2"]}</span></div>
-    </div>
-  </div>
+<section class="name-big" id="name" aria-labelledby="name-title">
+  <h2 class="visually-hidden" id="name-title">{t["name_h"]}</h2>
+  <div class="name-row" aria-hidden="true"><span class="uti">UTI</span><span class="bits">BITS</span><span class="sq"></span></div>
+  <div class="gloss"><span>{t["name_g1"]}</span><span>{t["name_g2"]}</span></div>
+  <p class="name-link"><a class="link" href="{p}/about/">{t["name_link"]}</a></p>
 </section>
 
 {cta_band(lang)}"""
@@ -632,54 +655,46 @@ def products(lang):
         )
     checks = lambda items: '<ul class="checks">' + "".join(f"<li>{icon('check')}<span>{c}</span></li>" for c in items) + "</ul>"
     jl = "".join(f'<a class="link" href="{p}{h}">{l}</a>' for l, h in t["j_links"])
-    plats = "".join(f"<li>{icon(k)}<strong>{n}</strong><span>{d}</span></li>" for k, n, d in t["plats"])
-    body = f"""<section class="hero" aria-labelledby="hero-title">
-  <div class="container">
-    <div class="hero-text">
-      <h1 class="display" id="hero-title">{t["h1"]}</h1>
-      <p class="lede">{t["lede"]}</p>
-      <div class="actions">
-        <a class="button" href="#justone">JustOne.</a>
-        <a class="button secondary" href="#punto">Punto.</a>
-      </div>
-    </div>
-    <div class="hero-art">{bits_shelf()}</div>
-  </div>
-</section>
+    live = {"browser": "j", "phone": "p"}
+    plats = "".join(
+        f'<li class="{("live live-" + live[k]) if k in live else "later"}"><span class="n">{i + 1:02d}</span>{icon(k)}<strong>{n}</strong><span class="what">{d}</span></li>'
+        for i, (k, n, d) in enumerate(t["plats"]))
+    days = "".join(f'<span{" class=on" if i in {1, 2, 3, 5, 6, 8, 9, 10, 12} else ""}></span>' for i in range(1, 29))
+    body = f"""{page_lead(t["h1"], t["lede"], f'<a class="button" href="#justone">JustOne.</a><a class="button secondary" href="#punto">Punto.</a>', family_trio(), "lead-products")}
 
-<section class="section" aria-label="{t["h1"]}">
+<section class="ptiles" aria-label="{t["h1"]}">
   <div class="container">
-    <article class="product-row justone" id="justone">
-      <div class="art" data-reveal>{justone_art("row")}</div>
-      <div class="copy" data-reveal style="--i:1">
-        <div class="product-head"><img src="{JUSTONE_ICON}" width="52" height="52" alt=""><h2 class="title">JustOne.</h2></div>
-        {tags(j["tags"])}
-        <p class="tagline">{j["line"]}</p>
+    <article class="tile ptile t-jo" id="justone" data-reveal>
+      <div class="ptile-copy">
+        <p class="kind">{" · ".join(j["tags"])}</p>
+        <div class="product-head"><img src="{JUSTONE_ICON}" width="56" height="56" alt=""><h2 class="big">JustOne.</h2></div>
+        <p class="line">{j["line"]}</p>
         <p>{t["j_p"]}</p>
         {checks(t["j_checks"])}
         <div class="actions"><a class="button" href="{p}/justone/">{j["cta"]}</a><div class="links">{jl}</div></div>
       </div>
+      {feed_phone(PILL[lang])}
     </article>
-    <article class="product-row punto flip" id="punto">
-      <div class="art" data-reveal>{punto_art()}</div>
-      <div class="copy" data-reveal style="--i:1">
-        <div class="product-head"><img src="{PUNTO_ICON}" width="52" height="52" alt=""><h2 class="title">Punto.</h2></div>
-        {tags(pt["tags"])}
-        <p class="tagline">{pt["line"]}</p>
+    <article class="tile ptile t-pt" id="punto" data-reveal>
+      <div class="ptile-copy">
+        <p class="soon">{pt["soon"]} · {" · ".join(pt["tags"])}</p>
+        <div class="product-head"><img src="{PUNTO_ICON}" width="56" height="56" alt=""><h2 class="big">Punto.</h2></div>
+        <p class="line">{pt["line"]}</p>
         <p>{t["pt_p"]}</p>
         {checks(t["pt_checks"])}
       </div>
+      <div class="days" aria-hidden="true">{days}</div>
     </article>
   </div>
 </section>
 
-<section class="section band" aria-labelledby="plat-title">
+<section class="where" aria-labelledby="plat-title">
   <div class="container">
-    <div class="section-intro" data-reveal>
-      <h2 class="section-head" id="plat-title">{t["plat_h"]}</h2>
+    <div class="where-head" data-reveal>
+      <h2 class="big" id="plat-title">{t["plat_h"]}</h2>
       <p>{t["plat_p"]}</p>
     </div>
-    <ul class="platforms">{plats}</ul>
+    <ol class="where-list">{plats}</ol>
   </div>
 </section>
 
@@ -740,74 +755,53 @@ def about(lang):
     for i, (word, dot, gloss) in enumerate(t["parts"]):
         cls = "name-part dot-part" if dot else "name-part"
         parts += f'<div class="{cls}" data-reveal style="--i:{i}">{name_word(word, dot=dot) if word or dot else ""}<div class="rule-line"></div><p>{gloss}</p></div>'
-    mv = "".join(f"<article><h3>{h}</h3><p>{d}</p></article>" for _, h, d in t["mv"])
-    rules = "".join(
-        f'<li><span class="num">{i + 1:02d}</span><h3>{n}</h3><p>{d}</p><p class="check">{q}</p></li>'
-        for i, (_, n, d, q) in enumerate(RULES[lang])
-    )
-    proms = "".join(f'<li>{icon("check")}<div><strong>{n}</strong><span>{d}</span></div></li>' for n, d in PROMISES[lang])
-    body = f"""<section class="hero" aria-labelledby="hero-title">
-  <div class="container">
-    <div class="hero-text">
-      <h1 class="display" id="hero-title">{t["h1"]}</h1>
-      <p class="lede">{t["lede"]}</p>
-      <div class="actions">
-        <a class="button" href="#principles">{t["cta"]}</a>
-        <a class="button secondary" href="{p}/contact/">{t["cta2"]}</a>
-      </div>
-    </div>
-    <div class="hero-art">{symbol_art()}</div>
-  </div>
-</section>
+    mv = "".join(f'<article class="tile mv-{i}" data-reveal style="--i:{i}"><h3 class="big">{h}</h3><p>{d}</p></article>' for i, (_, h, d) in enumerate(t["mv"]))
+    proms = "".join(f'<li data-reveal style="--i:{i % 3}"><strong>{n}</strong><span>{d}</span></li>' for i, (n, d) in enumerate(PROMISES[lang]))
+    body = f"""{page_lead(t["h1"], t["lede"], f'<a class="button" href="#principles">{t["cta"]}</a><a class="button secondary" href="{p}/contact/">{t["cta2"]}</a>', symbol_art())}
 
-<section class="section band" id="name" aria-labelledby="name-title">
+<section class="name-sec" id="name" aria-labelledby="name-title">
   <div class="container">
-    <div class="section-intro" data-reveal><h2 class="section-head" id="name-title">{t["name_h"]}</h2></div>
+    <h2 class="kicker" id="name-title">{t["name_h"]}</h2>
     <div class="name-diagram">{parts}</div>
-    <p class="name-sum" data-reveal>{t["name_sum"]}</p>
+    <p class="name-sum big" data-reveal>{t["name_sum"]}</p>
   </div>
 </section>
 
-<section class="section" id="idea" aria-labelledby="idea-title">
+<section class="idea-band" id="idea" aria-labelledby="idea-title">
   <div class="container">
-    <div class="idea">
-      <h2 class="section-head" id="idea-title" data-reveal>{t["idea_h"]}</h2>
-      <div class="prose" data-reveal style="--i:1">
-        {"".join(f"<p>{x}</p>" for x in t["idea"])}
-        <blockquote class="quote">{t["quote"]}</blockquote>
-      </div>
-    </div>
-    <div class="pair section-foot" data-reveal>{mv}</div>
+    <h2 class="kicker" id="idea-title">{t["idea_h"]}</h2>
+    <blockquote class="say big"><p data-words>{t["quote"]}</p></blockquote>
+    <div class="idea-prose" data-reveal>{"".join(f"<p>{x}</p>" for x in t["idea"])}</div>
   </div>
 </section>
 
-<section class="section night" id="principles" aria-labelledby="rules-title">
-  <div class="container">
-    <div class="section-intro" data-reveal>
-      <h2 class="section-head" id="rules-title">{t["rules_h"]}</h2>
-      <p>{t["rules_p"]}</p>
-    </div>
-    <ol class="rule-cards">{rules}</ol>
-  </div>
+<section class="mv" aria-label="{t["idea_h"]}">
+  <div class="container pair-tiles">{mv}</div>
 </section>
 
-<section class="section" id="promises" aria-labelledby="promises-title">
+<section class="rules-run" id="principles" aria-labelledby="rules-title">
+  <div class="container rules-head">
+    <h2 class="big" id="rules-title">{t["rules_h"]}</h2>
+    <div><p>{t["rules_p"]}</p></div>
+  </div>
+  {rules_track(lang)}
+</section>
+
+<section class="promises-sec" id="promises" aria-labelledby="promises-title">
   <div class="container">
-    <div class="section-intro" data-reveal>
-      <h2 class="section-head" id="promises-title">{t["prom_h"]}</h2>
+    <div class="where-head" data-reveal>
+      <h2 class="big" id="promises-title">{t["prom_h"]}</h2>
       <p>{t["prom_p"]}</p>
     </div>
-    <ul class="promises" data-reveal>{proms}</ul>
+    <ul class="promise-grid">{proms}</ul>
   </div>
 </section>
 
-<section class="section tight" id="who" aria-labelledby="who-title">
+<section class="who" id="who" aria-labelledby="who-title">
   <div class="container">
-    <div class="section-intro" data-reveal><h2 class="section-head" id="who-title">{t["who_h"]}</h2></div>
-    <div class="maker" data-reveal>
-      {symbol_art()}
-      <div><p class="statement">{t["who"]}</p><p>{t["who_p"]}</p></div>
-    </div>
+    <h2 class="kicker" id="who-title">{t["who_h"]}</h2>
+    <p class="statement big" data-reveal>{t["who"]}</p>
+    <p class="who-p" data-reveal>{t["who_p"]}</p>
   </div>
 </section>
 
@@ -845,29 +839,20 @@ def contact(lang):
                                               ("lock", "Nessuna iscrizione", "Non ti chiediamo mai un account per risponderti.")],
         )
     cards = "".join(
-        f'<a class="contact-card" href="mailto:{m}">{tile(k)}<span><span class="what">{w}</span><span class="addr">{m}</span><span class="note">{n}</span></span></a>'
-        for k, w, m, n in t["cards"]
+        f'<a class="mail-tile m-{i}" href="mailto:{m}"><span class="what">{w}</span><span class="addr">{m}</span><span class="note">{n}</span></a>'
+        for i, (_, w, m, n) in enumerate(t["cards"])
     )
     more = "".join(f"<li>{icon(k)}<strong>{h}</strong><span>{d}</span></li>" for k, h, d in t["more"])
-    body = f"""<section class="hero" aria-labelledby="hero-title">
-  <div class="container">
-    <div class="hero-text">
-      <h1 class="display" id="hero-title">{t["h1"]}</h1>
-      <p class="lede">{t["lede"]}</p>
-      <div class="actions"><a class="button" href="mailto:support@utibits.com">support@utibits.com</a></div>
-    </div>
-    <div class="hero-art">{key_art("mail")}</div>
-  </div>
+    body = f"""{page_lead(t["h1"], t["lede"], '<a class="button" href="mailto:support@utibits.com">support@utibits.com</a>', bubble(), "lead-contact")}
+
+<section class="mails" aria-label="{t["h1"]}">
+  <div class="container mail-grid">{cards}</div>
 </section>
 
-<section class="section tight band" aria-label="{t["h1"]}">
-  <div class="container"><div class="contact-cards">{cards}</div></div>
-</section>
-
-<section class="section tight" aria-labelledby="more-title">
+<section class="facts-sec" aria-labelledby="more-title">
   <div class="container">
-    <div class="section-intro" data-reveal><h2 class="section-head" id="more-title">{t["more_h"]}</h2></div>
-    <ul class="summary">{more}</ul>
+    <h2 class="kicker" id="more-title">{t["more_h"]}</h2>
+    <ul class="facts">{more}</ul>
   </div>
 </section>"""
     path = f"{p}/contact/"
@@ -936,92 +921,88 @@ def justone(lang):
             inst_fill="Il link al Chrome Web Store arriva con l'uscita",
             inst_help="Prima qualche domanda?", inst_help_link="Leggi le risposte",
         )
-    stops = "".join(f"<li>{icon(k)}<span>{n}</span></li>" for k, n in t["stops"])
+    # The product page pattern (the base for the next products): a lead on the night field with the product
+    # working, what it stops, where it works, the choices, two screenshots on the product colour, the privacy
+    # note on the night field, and the install band in the product colour.
+    stops = "".join(f'<li data-reveal style="--i:{i % 3}">{icon(k)}<span>{n}</span></li>' for i, (k, n) in enumerate(t["stops"]))
     feeds = "".join(f"<li>{mini_phone()}<span>{f}</span></li>" for f in t["feeds"])
-    reactions = "".join(f"<li>{tile(k)}<strong>{n}</strong><span>{d}</span></li>" for k, n, d in t["reactions"])
+    reactions = "".join(f'<li class="c-{i}" data-reveal style="--i:{i}">{icon(k)}<strong>{n}</strong><span>{d}</span></li>' for i, (k, n, d) in enumerate(t["reactions"]))
     pts = lambda items: '<ul class="points">' + "".join(f"<li>{icon(k)}<div><strong>{n}</strong><span>{d}</span></div></li>" for k, n, d in items) + "</ul>"
-    body = f"""<section class="hero" aria-labelledby="hero-title">
+    shot = lambda src, w, h, cap: (f'<figure class="shot" data-reveal style="--i:1"><img src="{src}" width="{w}" height="{h}" alt="{cap}" loading="lazy">'
+                                   f'<figcaption>{cap}</figcaption></figure>')
+    kind = " · ".join(PRODUCTS[lang]["justone"]["tags"])
+    body = f"""<section class="plead field-night" aria-labelledby="hero-title">
   <div class="container">
-    <div class="hero-text">
-      <img class="product-mark" src="{JUSTONE_ICON}" width="72" height="72" alt="">
-      <h1 class="display" id="hero-title">{t["h1"]}</h1>
+    <div class="lead-text">
+      <p class="eyebrow"><img src="{JUSTONE_ICON}" width="28" height="28" alt="">JustOne. · {kind}</p>
+      <h1 class="big" id="hero-title">{headline(t["h1"])}</h1>
       <p class="lede">{t["lede"]}</p>
       <div class="actions">
         <a class="button" href="#install">{t["cta"]}</a>
         <a class="button secondary" href="#how">{t["cta2"]}</a>
       </div>
     </div>
-    <div class="hero-art">{justone_art("hero")}</div>
+    {feed_phone(PILL[lang])}
   </div>
 </section>
 
-<section class="section" id="how" aria-labelledby="how-title">
+<section class="pstops" id="how" aria-labelledby="how-title">
   <div class="container">
-    <div class="section-intro" data-reveal><h2 class="section-head" id="how-title">{t["how_h"]}</h2></div>
-    <ul class="stops" data-reveal>{stops}</ul>
+    <h2 class="big" id="how-title" data-reveal>{t["how_h"]}</h2>
+    <ul class="stops">{stops}</ul>
     <p class="after">{t["how_after"]}</p>
   </div>
 </section>
 
-<section class="section band" id="feeds" aria-labelledby="feeds-title">
+<section class="pfeeds" id="feeds" aria-labelledby="feeds-title">
   <div class="container">
-    <div class="section-intro" data-reveal><h2 class="section-head" id="feeds-title">{t["feeds_h"]}</h2><p>{t["feeds_p"]}</p></div>
-    <ul class="feeds">{feeds}</ul>
+    <div class="where-head" data-reveal><h2 class="big" id="feeds-title">{t["feeds_h"]}</h2><p>{t["feeds_p"]}</p></div>
+    <ul class="feed-list">{feeds}</ul>
   </div>
 </section>
 
-<section class="section" id="reactions" aria-labelledby="react-title">
+<section class="pchoice" id="reactions" aria-labelledby="react-title">
   <div class="container">
-    <div class="section-intro" data-reveal><h2 class="section-head" id="react-title">{t["react_h"]}</h2></div>
-    <ul class="reactions" data-reveal>{reactions}</ul>
+    <h2 class="big" id="react-title" data-reveal>{t["react_h"]}</h2>
+    <ul class="choice">{reactions}</ul>
   </div>
 </section>
 
-<section class="section band" id="glance" aria-labelledby="glance-title">
+<section class="pshot" id="glance" aria-labelledby="glance-title">
   <div class="container split">
     <div data-reveal>
-      <div class="section-intro"><h2 class="section-head" id="glance-title">{t["glance_h"]}</h2></div>
+      <h2 class="big" id="glance-title">{t["glance_h"]}</h2>
       {pts(t["glance"])}
     </div>
-    <figure class="shot" data-reveal style="--i:1">
-      <img src="/assets/images/justone-popup.png" width="800" height="1076" alt="{t["glance_cap"]}" loading="lazy">
-      <figcaption>{t["glance_cap"]}</figcaption>
-    </figure>
+    {shot("/assets/images/justone-popup.png", 800, 1076, t["glance_cap"])}
   </div>
 </section>
 
-<section class="section" id="unlock" aria-labelledby="unlock-title">
+<section class="pshot" id="unlock" aria-labelledby="unlock-title">
   <div class="container split flip">
     <div data-reveal>
-      <div class="section-intro"><h2 class="section-head" id="unlock-title">{t["unlock_h"]}</h2></div>
+      <h2 class="big" id="unlock-title">{t["unlock_h"]}</h2>
       {pts(t["points"])}
     </div>
-    <figure class="shot" data-reveal style="--i:1">
-      <img src="/assets/images/justone-options.png" width="760" height="1104" alt="{t["unlock_cap"]}" loading="lazy">
-      <figcaption>{t["unlock_cap"]}</figcaption>
-    </figure>
+    {shot("/assets/images/justone-options.png", 760, 1104, t["unlock_cap"])}
   </div>
 </section>
 
-<section class="section night tight" id="privacy" aria-labelledby="priv-title">
+<section class="pnote field-night" id="privacy" aria-labelledby="priv-title">
   <div class="container">
-    <div class="section-intro" data-reveal>
-      <h2 class="section-head" id="priv-title">{t["priv_h"]}</h2>
-      <p>{t["priv_p"]}</p>
-      <p><a class="link" href="{p}/justone/privacy/">{t["priv_link"]}</a></p>
-    </div>
+    <h2 class="big" id="priv-title" data-reveal>{t["priv_h"]}</h2>
+    <p>{t["priv_p"]}</p>
+    <p><a class="link" href="{p}/justone/privacy/">{t["priv_link"]}</a></p>
   </div>
 </section>
 
-<section class="section" id="install" aria-labelledby="install-title">
+<section class="pinstall" id="install" aria-labelledby="install-title">
   <div class="container">
-    <div class="install" data-reveal>
-      <img class="product-mark" src="{JUSTONE_ICON}" width="88" height="88" alt="">
-      <h2 class="section-head" id="install-title">{t["inst_h"]}</h2>
-      <p class="lede">{t["inst_p"]}</p>
-      <span class="fill" data-fill="store-link">{t["inst_fill"]}</span>
-      <p>{t["inst_help"]} <a class="link" href="{p}/justone/support/">{t["inst_help_link"]}</a></p>
-    </div>
+    <img class="product-mark" src="{JUSTONE_ICON}" width="96" height="96" alt="">
+    <h2 class="big" id="install-title">{headline(t["inst_h"])}</h2>
+    <p class="lede">{t["inst_p"]}</p>
+    <span class="fill" data-fill="store-link">{t["inst_fill"]}</span>
+    <p>{t["inst_help"]} <a class="link" href="{p}/justone/support/">{t["inst_help_link"]}</a></p>
   </div>
 </section>"""
     path = f"{p}/justone/"
@@ -1050,7 +1031,6 @@ SUMMARY = {
                         ("idea", "Idee benvenute", 'Mandale a <a href="mailto:feedback@utibits.com">feedback@utibits.com</a>.'),
                         ("help", "Risposte qui sotto", "Le domande più frequenti, a un clic.")],
 }
-DOC_ART = {"privacy": "lock", "terms": "doc", "support": "help"}
 
 
 def slug(text):
@@ -1091,17 +1071,18 @@ def doc_page(lang, kind, title, desc, inner):
     body = f"""<section class="doc-hero" aria-labelledby="doc-title">
   <div class="container">
     <div>
-      <h1 id="doc-title">{h1}</h1>
+      <p class="kind"><img src="{JUSTONE_ICON}" width="28" height="28" alt="">JustOne.</p>
+      <h1 class="big" id="doc-title">{h1}</h1>
       {f'<p class="updated">{updated.group(1)}</p>' if updated else ""}
       {f'<p class="intro">{intro.group(1)}</p>' if intro else ""}
     </div>
-    <div class="hero-art">{key_art(DOC_ART[kind])}</div>
+    <div class="doc-mark">{family_mark("justone")}</div>
   </div>
 </section>
 
 <section class="summary-wrap" aria-labelledby="short-title">
   <div class="container">
-    <h2 id="short-title">{ui["in_short"]}</h2>
+    <h2 class="kicker" id="short-title">{ui["in_short"]}</h2>
     <ul class="summary">{summary}</ul>
   </div>
 </section>
@@ -1303,19 +1284,8 @@ def support(lang):
 
 
 def not_found():
-    body = """<section class="hero" aria-labelledby="hero-title">
-  <div class="container">
-    <div class="hero-text">
-      <h1 class="display" id="hero-title">This page is not here.</h1>
-      <p class="lede">It may have moved, or the address has a typo.</p>
-      <div class="actions">
-        <a class="button" href="/">Go to utibits.com</a>
-        <a class="button secondary" href="/it/" lang="it">Versione italiana</a>
-      </div>
-    </div>
-    <div class="hero-art">""" + key_art("help") + """</div>
-  </div>
-</section>"""
+    actions = '<a class="button" href="/">Go to utibits.com</a><a class="button secondary" href="/it/" lang="it">Versione italiana</a>'
+    body = page_lead("This page is not here.", "It may have moved, or the address has a typo.", actions, bubble())
     return document("en", "/404.html", "Page not found, UTIBITS.", "This page does not exist on utibits.com.", body)
 
 
