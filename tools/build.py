@@ -338,7 +338,7 @@ def document(lang, path, title, description, body, product=False, motion=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
-{links}<meta name="theme-color" content="#FAF8F5" media="(prefers-color-scheme: light)">
+{links}<meta name="theme-color" content="#FBF8F4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#262421" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -447,15 +447,20 @@ def rules_track(lang):
 # ---------------------------------------------------------------- home
 
 def bit_mark():
-    """Home hero: the 5×5 tray of bits. The U of the symbol in ink, the orange dot, pale spare bits.
+    """Home hero: a tray of 8×8 bits. The U of the symbol in ink, 6×8, every square of it made of four bits; the
+    corner opposite the orange has three, in an L, for the curve; the square above the orange is white, the gap of the logo.
     Static here; site.js scatters them over the screen and lets the scroll put them back."""
-    u_path = [(0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (4, 2), (0, 3), (1, 3), (2, 3)]
-    cells = []
-    for r in range(5):
-        for c in range(5):
-            cls = "b dot" if (r, c) == (4, 3) else "b ink" if (r, c) in u_path else "b"
-            cells.append(f'<span class="{cls}"><i></i></span>')
-    return f'<div class="mark">{"".join(cells)}</div>'
+    rows = ["kk..kk",
+            "kk..kk",
+            "kk..kk",
+            "kk..kk",
+            "kk..ww",
+            "kk..ww",
+            "kkkkoo",
+            ".kkkoo"]
+    cls = {"k": "b ink", "o": "b dot", "w": "b gap", ".": "b"}
+    cells = "".join(f'<span class="{cls[c]}"><i></i></span>' for row in rows for c in f".{row}.")
+    return f'<div class="mark">{cells}</div>'
 
 
 PILL = {"en": "One is enough.", "it": "Uno basta."}

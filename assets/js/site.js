@@ -197,19 +197,19 @@
   // Home lead: every bit has its own loose place, always the same, the cell of its own in a wider grid, clear
   // of the text, so bits never pile up on the way. Set as soon as the headline font is in (it sets the room left),
   // never waiting for GSAP.
-  const markEl = document.querySelector(".mark"), bits = markEl ? [...markEl.children] : [];
+  const markEl = document.querySelector(".mark"), bits = markEl ? [...markEl.children] : [], COLS = 8; // as many as in .mark
   const loosePlaces = () => {
     const box = (s) => document.querySelector(s).getBoundingClientRect();
     const lead = box(".lead"), stage = box(".stage"), h1 = box(".lead h1"), stacked = stage.bottom <= h1.top;
     const left = stacked ? lead.left + 20 : Math.max(h1.right + 32, stage.left - stage.width * 0.5), right = lead.right - 24;
     const top = lead.top + (stacked ? 8 : 24), bottom = stacked ? h1.top - 16 : stage.bottom + 12;
-    const cw = (right - left) / 5, ch = (bottom - top) / 5, noise = (i, k) => { const n = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return n - Math.floor(n); };
+    const cw = (right - left) / COLS, ch = (bottom - top) / (bits.length / COLS), noise = (i, k) => { const n = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return n - Math.floor(n); };
     return bits.map((b, i) => {
       const size = b.offsetWidth, x0 = stage.left + b.offsetLeft + size / 2, y0 = stage.top + b.offsetTop + size / 2;
-      if (b.matches(".dot")) return { x: 0, y: lead.top - y0 - size * 2, rotation: 90, scale: 1 };
-      const cell = i, scale = Math.min(0.65 + noise(i, 1) * 0.4, Math.min(cw, ch) / size / 1.1);
+      if (b.matches(".dot")) return { x: 0, y: lead.top - stage.bottom - size, rotation: 90, scale: 1 };
+      const scale = Math.min(0.65 + noise(i, 1) * 0.4, Math.min(cw, ch) / size / 1.1);
       const jitter = (room, k) => (noise(i, k) - 0.5) * Math.max(0, room - size * scale * 1.25);
-      return { x: left + (cell % 5 + 0.5) * cw + jitter(cw, 2) - x0, y: top + (Math.floor(cell / 5) + 0.5) * ch + jitter(ch, 3) - y0, rotation: (noise(i, 4) - 0.5) * 150, scale };
+      return { x: left + (i % COLS + 0.5) * cw + jitter(cw, 2) - x0, y: top + (Math.floor(i / COLS) + 0.5) * ch + jitter(ch, 3) - y0, rotation: (noise(i, 4) - 0.5) * 150, scale };
     });
   };
   let scattered = false;
@@ -218,7 +218,7 @@
     scattered = true;
     loosePlaces().forEach((p, i) => {
       bits[i].style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rotation}deg) scale(${p.scale})`;
-      bits[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: i * 14, easing: "ease-out", fill: "backwards" });
+      bits[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: i * 5, easing: "ease-out", fill: "backwards" });
     });
     markEl.classList.add("loose");
   };
@@ -338,16 +338,16 @@
     // CSS holds each scene (site.css); a scene plays over the space it keeps free.
     const play = (scene, scrub) => ({ trigger: scene, start: () => "top " + (header ? header.offsetHeight : 0), end: () => "+=" + (scene.offsetHeight - scene.firstElementChild.offsetHeight), scrub, invalidateOnRefresh: true });
 
-    // 1 · Lead: the loose bits come together as you scroll; the dot drops in last.
-    const dot = markEl.querySelector(".dot"), dotAt = bits.indexOf(dot);
-    const loose = bits.filter((b) => b !== dot), spare = loose.filter((b) => !b.matches(".ink"));
+    // 1 · Lead: the loose bits come together as you scroll; the four orange ones drop in last.
+    const dots = bits.filter((b) => b.matches(".dot")), loose = bits.filter((b) => !b.matches(".dot")), spare = loose.filter((b) => !b.matches(".ink"));
     const caps = gsap.utils.toArray(".caps span"), home = { x: 0, y: 0, rotation: 0, scale: 1 };
     const from = (i) => Object.fromEntries(Object.keys(home).map((k) => [k, () => loosePlaces()[i][k]]));
+    // GSAP reads a starting shift of half a bit as "-50%" and would keep it to the end: clear it first.
+    gsap.set(bits, { xPercent: 0, yPercent: 0 });
     const tl = gsap.timeline({ scrollTrigger: play(document.querySelector(".scene-lead"), 0.8) });
     loose.forEach((b, n) => tl.fromTo(b, from(bits.indexOf(b)), { ...home, duration: 1, ease: "power2.inOut" }, ((n * 11) % 24) * 0.012));
+    dots.forEach((b, n) => tl.fromTo(b, from(bits.indexOf(b)), { ...home, duration: 0.35, ease: "bounce.out" }, 1.01 + (3 - n) * 0.03));
     tl.fromTo(spare, { "--loose": 1 }, { "--loose": 0, duration: 0.3 }, 1.15)
-      .fromTo(dot, from(dotAt), { ...home, duration: 0.35, ease: "bounce.out" }, 1.1)
-      .fromTo(dot, { "--loose": 1 }, { "--loose": 0, duration: 0.2 }, 1.2)
       .to(caps[0], { opacity: 0, duration: 0.1 }, 0.45).fromTo(caps[1], { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 0.55)
       .to(caps[1], { opacity: 0, duration: 0.1 }, 1.2).fromTo(caps[2], { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 1.3)
       .to(".scroll-hint", { opacity: 0, duration: 0.2 }, 0);
@@ -360,7 +360,7 @@
         if (e.pointerType !== "mouse" || scrollY > innerHeight * 2.5) return;
         for (const m of movers) {
           const r = m.b.getBoundingClientRect(), dx = r.left + r.width / 2 - e.clientX, dy = r.top + r.height / 2 - e.clientY;
-          const d = Math.hypot(dx, dy) || 1, f = Math.max(0, 1 - d / 220) * 46;
+          const d = Math.hypot(dx, dy) || 1, f = Math.max(0, 1 - d / 150) * 26;
           m.x((dx / d) * f);
           m.y((dy / d) * f);
         }
