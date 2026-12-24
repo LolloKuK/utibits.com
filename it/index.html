@@ -29,13 +29,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/sora/sora-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/brand.css?v=ff3b5435">
-<link rel="stylesheet" href="../assets/css/tokens.css?v=ff3b5435">
-<link rel="stylesheet" href="../assets/css/fonts.css?v=ff3b5435">
-<link rel="stylesheet" href="../assets/css/base.css?v=ff3b5435">
-<link rel="stylesheet" href="../assets/css/site.css?v=ff3b5435">
-<script>matchMedia("(prefers-reduced-motion: no-preference)").matches&&document.documentElement.classList.add("motion")</script>
-<script src="../assets/js/site.js?v=ff3b5435" defer></script>
+<link rel="stylesheet" href="../assets/css/brand.css?v=7d138658">
+<link rel="stylesheet" href="../assets/css/tokens.css?v=7d138658">
+<link rel="stylesheet" href="../assets/css/fonts.css?v=7d138658">
+<link rel="stylesheet" href="../assets/css/base.css?v=7d138658">
+<link rel="stylesheet" href="../assets/css/site.css?v=7d138658">
+<script>matchMedia("(prefers-reduced-motion: no-preference)").matches&&document.documentElement.classList.add("motion","story")</script>
+<link rel="preload" href="../assets/js/vendor/gsap-3.13.0.min.js" as="script" fetchpriority="low">
+<link rel="preload" href="../assets/js/vendor/ScrollTrigger-3.13.0.min.js" as="script" fetchpriority="low">
+<script src="../assets/js/site.js?v=7d138658" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Vai al contenuto</a>
@@ -48,6 +50,7 @@
   <div class="container"><ul><li><a href="/it/products/">I nostri prodotti</a></li><li><a href="/it/about/">Chi siamo</a></li><li><a href="/it/contact/">Contatti</a></li><li class="lang"><a href="/" hreflang="en" lang="en">English</a></li></ul></div>
 </nav>
 <main id="main" tabindex="-1">
+<div class="scene scene-lead">
 <section class="lead" aria-labelledby="hero-title">
   <div class="container">
     <div class="lead-text">
@@ -65,12 +68,14 @@
   </div>
   <span class="scroll-hint" aria-hidden="true">Scorri ↓</span>
 </section>
+</div>
 
 <section class="manifesto" aria-label="Cosa facciamo">
   <div class="container"><p data-words>Facciamo strumenti piccoli. Ognuno fa <em>una cosa sola</em>, e la fa bene. Ti aiutano a finire prima, poi ti lasciano andare.</p></div>
 </section>
 
 <section class="jo-band" aria-labelledby="jo-title">
+  <div class="scene scene-jo">
   <div class="container jo-pin">
     <div>
       <p class="eyebrow"><img src="../assets/images/justone-icon.svg" width="28" height="28" alt="">JustOne. · Estensione per Chrome</p>
@@ -79,6 +84,7 @@
       <p class="jo-sub">Rotella, touchpad, frecce, swipe, pulsanti avanti, scorrimento automatico: ogni strada per il prossimo video è bloccata.</p>
     </div>
     <div class="phone" aria-hidden="true"><div class="screen"><div class="feed"><div class="clip"><span class="glyph"></span><span class="meta"><i></i><i></i></span></div><div class="clip"><span class="glyph"></span><span class="meta"><i></i><i></i></span></div><div class="clip"><span class="glyph"></span><span class="meta"><i></i><i></i></span></div></div><div class="stop"><span class="line"></span><span class="pill">Uno basta.</span></div></div></div>
+  </div>
   </div>
   <div class="container jo-try" data-demo hidden>
     <div class="phone" data-demo-phone aria-hidden="true"><div class="screen"><div class="feed"><div class="clip"><span class="glyph"></span><span class="meta"><i></i><i></i></span></div><div class="clip"><span class="glyph"></span><span class="meta"><i></i><i></i></span></div><div class="clip"><span class="glyph"></span><span class="meta"><i></i><i></i></span></div></div><div class="stop"><span class="line"></span><span class="pill">Uno basta.</span></div></div></div>
@@ -91,6 +97,7 @@
   </div>
 </section>
 
+<div class="scene scene-rules">
 <section class="rules-run" id="principles" aria-labelledby="rules-title">
   <div class="container rules-head">
     <h2 class="big" id="rules-title">Sette regole, in ogni strumento</h2>
@@ -98,6 +105,7 @@
   </div>
   <ol class="track"><li class="rule"><span class="n">01</span><h3>Semplice.</h3><p>Il minimo sforzo per arrivare al risultato, chiaro dal primo utilizzo.</p><p class="q">Chi lo apre per la prima volta capisce cosa fare senza spiegazioni?</p></li><li class="rule"><span class="n">02</span><h3>Ordinato.</h3><p>Ogni strumento copre un ambito, con tutto ciò che serve in un unico posto.</p><p class="q">Questa funzione serve davvero a ciò per cui esiste lo strumento?</p></li><li class="rule"><span class="n">03</span><h3>Rispetta il tuo tempo.</h3><p>Uno strumento riuscito ti fa finire prima, poi ti lascia libero.</p><p class="q">Questa scelta ti aiuta, o serve solo a farti restare?</p></li><li class="rule"><span class="n">04</span><h3>Ti aiuta a migliorare, senza imporsi.</h3><p>Progressi chiari e piccole soddisfazioni. Il traguardo lo raggiungi tu.</p><p class="q">Questo elemento incoraggia, o mette pressione?</p></li><li class="rule"><span class="n">05</span><h3>I tuoi dati restano tuoi.</h3><p>Sul tuo dispositivo, dove possibile. Nessun tracciamento, nessun account se non serve.</p><p class="q">Questo dato deve davvero uscire dal dispositivo, e lo hai scelto tu?</p></li><li class="rule"><span class="n">06</span><h3>Onesto.</h3><p>Niente abbonamenti, niente pubblicità, niente costi nascosti.</p><p class="q">Sai esattamente cosa ottieni e cosa paghi?</p></li><li class="rule"><span class="n">07</span><h3>Per tutti, costruito con chi lo usa.</h3><p>Leggibile, usabile da tastiera e migliorato da ciò che ci racconti.</p><p class="q">Chi usa solo la tastiera riesce a usarlo? Abbiamo ascoltato?</p></li></ol>
 </section>
+</div>
 
 <section class="bento-wrap" id="products" aria-labelledby="products-title">
   <div class="container">

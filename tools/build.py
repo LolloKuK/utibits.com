@@ -322,7 +322,8 @@ def document(lang, path, title, description, body, product=False, motion=False):
     scripts = ""
     if motion:
         # double quotes only: finish() turns apostrophes in text into typographic ones
-        scripts = '<script>matchMedia("(prefers-reduced-motion: no-preference)").matches&&document.documentElement.classList.add("motion")</script>\n'
+        scripts = '<script>matchMedia("(prefers-reduced-motion: no-preference)").matches&&document.documentElement.classList.add("motion","story")</script>\n'
+        scripts += "".join(f'<link rel="preload" href="/assets/js/vendor/{s}-3.13.0.min.js" as="script" fetchpriority="low">\n' for s in ("gsap", "ScrollTrigger"))
     en_path = path if lang == "en" else other
     it_path = path if lang == "it" else other
     links = og_url = ""
@@ -531,7 +532,8 @@ def home(lang):
     steps = "".join(f"<p>{s}</p>" for s in t["steps"])
     marked = {1, 2, 3, 5, 6, 8, 9, 10, 12}  # the first days of a month of Punto.: most kept, a few missed
     days = "".join(f'<span{" class=on" if i in marked else ""}></span>' for i in range(1, 29))
-    body = f"""<section class="lead" aria-labelledby="hero-title">
+    body = f"""<div class="scene scene-lead">
+<section class="lead" aria-labelledby="hero-title">
   <div class="container">
     <div class="lead-text">
       <h1 class="big" id="hero-title">{h1}</h1>
@@ -548,12 +550,14 @@ def home(lang):
   </div>
   <span class="scroll-hint" aria-hidden="true">{t["hint"]} ↓</span>
 </section>
+</div>
 
 <section class="manifesto" aria-label="{t["manifesto_label"]}">
   <div class="container"><p data-words>{t["manifesto"]}</p></div>
 </section>
 
 <section class="jo-band" aria-labelledby="jo-title">
+  <div class="scene scene-jo">
   <div class="container jo-pin">
     <div>
       <p class="eyebrow"><img src="{JUSTONE_ICON}" width="28" height="28" alt="">JustOne. · {t["jo_kind"]}</p>
@@ -562,6 +566,7 @@ def home(lang):
       <p class="jo-sub">{t["jo_sub"]}</p>
     </div>
     {feed_phone(PILL[lang])}
+  </div>
   </div>
   <div class="container jo-try" data-demo hidden>
     {feed_phone(PILL[lang], ' data-demo-phone')}
@@ -574,6 +579,7 @@ def home(lang):
   </div>
 </section>
 
+<div class="scene scene-rules">
 <section class="rules-run" id="principles" aria-labelledby="rules-title">
   <div class="container rules-head">
     <h2 class="big" id="rules-title">{t["rules_h"]}</h2>
@@ -581,6 +587,7 @@ def home(lang):
   </div>
   {rules_track(lang)}
 </section>
+</div>
 
 <section class="bento-wrap" id="products" aria-labelledby="products-title">
   <div class="container">
@@ -781,6 +788,7 @@ def about(lang):
   <div class="container pair-tiles">{mv}</div>
 </section>
 
+<div class="scene scene-rules">
 <section class="rules-run" id="principles" aria-labelledby="rules-title">
   <div class="container rules-head">
     <h2 class="big" id="rules-title">{t["rules_h"]}</h2>
@@ -788,6 +796,7 @@ def about(lang):
   </div>
   {rules_track(lang)}
 </section>
+</div>
 
 <section class="promises-sec" id="promises" aria-labelledby="promises-title">
   <div class="container">
@@ -884,8 +893,8 @@ def justone(lang):
             glance_h="Everything at a glance", glance_cap="The JustOne. popup, in the browser toolbar.",
             glance_alt="JustOne. popup: 29 scrolls avoided today, a 1-day strict mode streak and all four sites on.",
             glance=[("chart", "Scrolls avoided", "Today, and over the last 7 days."), ("flame", "Your streak", "Days in a row in strict mode, and your best."), ("toggle", "Your sites", "Which ones are on, in one list.")],
-            unlock_h="Loosening takes a night", unlock_cap="All settings, on one page.",
-            unlock_alt="JustOne. settings: strict mode, and Block chosen as the reaction when you try to scroll.",
+            unlock_h="Loosening takes a night", unlock_cap="Changes waiting for midnight, in the settings. You can cancel each one.",
+            unlock_alt="JustOne. settings: two changes that apply from midnight, each with a Cancel button, and strict mode off.",
             points=[("time", "Short unlocks, in minutes or in videos", "With a daily limit you choose. There are none until you set one."),
                     ("moon", "Loosening starts at midnight", "Turning a site off or raising a limit applies from the next day. Stricter changes apply at once."),
                     ("lock", "Strict mode", "No unlocks and no looser rules. Every day it stays on adds to your streak.")],
@@ -915,8 +924,8 @@ def justone(lang):
             glance_h="Tutto a colpo d'occhio", glance_cap="Il popup di JustOne., nella barra del browser.",
             glance_alt="Popup di JustOne.: 29 scroll evitati oggi, una serie di 1 giorno in modalità rigorosa e tutti e quattro i siti attivi.",
             glance=[("chart", "Scroll evitati", "Oggi e negli ultimi 7 giorni."), ("flame", "La tua serie", "Giorni di fila in modalità rigorosa, e il record."), ("toggle", "I tuoi siti", "Quali sono attivi, in un elenco.")],
-            unlock_h="Allentare costa una notte", unlock_cap="Tutte le impostazioni, in una pagina.",
-            unlock_alt="Impostazioni di JustOne.: la modalità rigorosa e la reazione Blocca, scelta per quando provi a scorrere.",
+            unlock_h="Allentare costa una notte", unlock_cap="Le modifiche in attesa della mezzanotte, nelle impostazioni. Puoi annullarle una per una.",
+            unlock_alt="Impostazioni di JustOne.: due modifiche che valgono da mezzanotte, ognuna con il pulsante Annulla, e la modalità rigorosa spenta.",
             points=[("time", "Sblocchi brevi, a minuti o a video", "Con un limite giornaliero scelto da te. Finché non lo imposti, non ce ne sono."),
                     ("moon", "Allentare vale da mezzanotte", "Spegnere un sito o alzare un limite vale dal giorno dopo. Le modifiche più severe valgono subito."),
                     ("lock", "Modalità rigorosa", "Niente sblocchi e niente regole più morbide. Ogni giorno in cui resta accesa allunga la tua serie.")],
@@ -980,7 +989,7 @@ def justone(lang):
       <h2 class="big" id="glance-title">{t["glance_h"]}</h2>
       {pts(t["glance"])}
     </div>
-    {shot("/assets/images/justone-popup.png", 800, 1076, t["glance_cap"], t["glance_alt"])}
+    {shot(f"/assets/images/justone-popup-{lang}.png", 800, 1076, t["glance_cap"], t["glance_alt"])}
   </div>
 </section>
 
@@ -990,7 +999,7 @@ def justone(lang):
       <h2 class="big" id="unlock-title">{t["unlock_h"]}</h2>
       {pts(t["points"])}
     </div>
-    {shot("/assets/images/justone-options.png", 760, 1104, t["unlock_cap"], t["unlock_alt"])}
+    {shot(f"/assets/images/justone-options-{lang}.png", 760, 1104, t["unlock_cap"], t["unlock_alt"])}
   </div>
 </section>
 
