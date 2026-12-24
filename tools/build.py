@@ -171,9 +171,19 @@ def family_trio():
             f'<div class="ft ft-p">{family_mark("punto")}<span>Punto.</span></div></div>')
 
 
-def symbol_art():
-    """About: the U of bits on a tile; site.js puts it together once."""
-    return f'<div class="sym-tile" aria-hidden="true">{bit_mark()}</div>'
+def symbol_art(variant="night"):
+    """About: the UTIBITS. symbol on a tile; site.js draws it in. Variant "tray" lines a tray of bits up with
+    the strokes (the cells sit on the two stems and the bottom of the U)."""
+    tray = ""
+    box = "28 16 136 158"
+    if variant == "tray":
+        box = "1 11 190 190"
+        tray = "".join(f'<rect class="sym-cell" x="{x - 15}" y="{y - 15}" width="30" height="30" rx="7"/>'
+                       for y in (30, 68, 106, 144, 182) for x in (20, 58, 96, 134, 172))
+    return (f'<div class="sym-tile v-{variant}" aria-hidden="true"><svg class="sym" viewBox="{box}">{tray}'
+            '<path class="sym-stroke" d="M58 46 V106 A38 38 0 0 0 96 144 H106"/>'
+            '<path class="sym-stroke" d="M134 46 V116"/>'
+            '<rect class="sym-dot" x="124" y="134" width="20" height="20" rx="3"/></svg></div>')
 
 
 def bubble():
@@ -438,17 +448,17 @@ def rules_track(lang):
 
 def bit_mark():
     """Home hero: a tray of 8×8 bits. The U of the symbol in ink, 6×8, every square of it made of four bits; the
-    corner opposite the orange has three, in an L, for the curve; the square above the orange is white, the gap of the logo.
+    corner opposite the orange has three, in an L, for the curve; the square above the orange is empty like the others, the gap of the logo.
     Static here; site.js scatters them over the screen and lets the scroll put them back."""
     rows = ["kk..kk",
             "kk..kk",
             "kk..kk",
             "kk..kk",
-            "kk..ww",
-            "kk..ww",
+            "kk....",
+            "kk....",
             "kkkkoo",
             ".kkkoo"]
-    cls = {"k": "b ink", "o": "b dot", "w": "b gap", ".": "b"}
+    cls = {"k": "b ink", "o": "b dot", ".": "b"}
     cells = "".join(f'<span class="{cls[c]}"><i></i></span>' for row in rows for c in f".{row}.")
     return f'<div class="mark">{cells}</div>'
 

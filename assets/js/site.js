@@ -284,16 +284,17 @@
         .fromTo(svg.querySelectorAll(".fo"), { ...center, y: -60, scale: 0, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: "bounce.out" }, "-=0.1");
     });
 
-    // About: the U of bits puts itself together once, the four orange ones last.
-    const tile = document.querySelector(".sym-tile");
-    if (tile && waiting(tile.querySelector(".b"))) {
-      const all = [...tile.querySelectorAll(".b")], late = all.filter((b) => b.matches(".dot")), first = all.filter((b) => !b.matches(".dot"));
-      const far = gsap.utils.random(-1, 1, 0.01, true), room = tile.offsetWidth * 0.12;
-      gsap.set(all, { animation: "none" });
-      gsap.timeline({ delay: 0.15 })
-        .fromTo(first, { xPercent: 0, yPercent: 0, x: () => far() * room, y: () => far() * room, rotation: () => far() * 90, scale: 0.6, opacity: 0 }, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 1.1, stagger: { amount: 0.5, from: "random" }, ease: "power3.inOut" })
-        .fromTo(late, { xPercent: 0, yPercent: 0, y: -room, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: { each: 0.06, from: "end" }, ease: "bounce.out" }, "-=0.2");
-    }
+    // About: the symbol draws itself, then the dot drops in. Strokes are measured in real units (pathLength
+    // is unreliable in Safari); the hidden start sits past the round cap, so no dot shows before the line.
+    document.querySelectorAll(".sym").forEach((svg) => {
+      if (!waiting(svg.querySelector(".sym-dot"))) return;
+      const tl = gsap.timeline({ delay: 0.2 });
+      svg.querySelectorAll(".sym-stroke").forEach((path, i) => {
+        const len = path.getTotalLength(), cap = parseFloat(getComputedStyle(path).strokeWidth);
+        tl.fromTo(path, { strokeDasharray: `${len} ${len + cap * 2}`, strokeDashoffset: len + cap }, { strokeDashoffset: 0, duration: i ? 0.6 : 1, ease: "power2.inOut" }, i ? "-=0.15" : 0);
+      });
+      tl.fromTo(svg.querySelector(".sym-dot"), { ...center, scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(3)" }, "-=0.05");
+    });
 
     // About: the parts of the name rise in, and the lines under them grow from the left.
     document.querySelectorAll(".name-part").forEach((part, i) => {

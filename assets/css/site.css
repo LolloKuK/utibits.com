@@ -137,7 +137,7 @@ main:focus { outline: none; }
 
 /* Waiting for GSAP: the inline script in <head> adds .motion, site.js removes it as soon as GSAP holds the
    pieces. If the scripts never run, the failsafe shows everything after 2.5 s. */
-.motion .trio .fam > * { opacity: 0; animation: motion-failsafe 0s 2.5s forwards; }
+.motion .trio .fam > *, .motion .sym-dot, .motion .sym-stroke { opacity: 0; animation: motion-failsafe 0s 2.5s forwards; }
 @keyframes motion-failsafe { to { opacity: 1; } }
 
 /* The night field: graphite in light mode, deeper in dark mode */
@@ -197,10 +197,15 @@ main:focus { outline: none; }
 .where-list .live .what::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 2px; background: var(--color-justone); }
 .where-list .live-p .what::before { border-radius: 50%; background: var(--color-punto); }
 
-/* About: the U of bits on its tile, sized by the tile (8 bits and 7 gaps of 0.2) */
-.sym-tile { container-type: inline-size; display: grid; place-items: center; width: min(100%, 460px); aspect-ratio: 1; padding: 12%; border-radius: 44px; background: var(--color-night); --color-ink: var(--color-night-ink); --color-paper: var(--color-night); --color-rule: transparent; }
-.sym-tile .mark { --bit: calc(100cqw / 9.4); }
-.sym-tile .mark .b:not(.ink, .dot, .gap) i { background: var(--color-night-2); }
+/* About: the symbol on its tile */
+.sym-tile { display: grid; place-items: center; width: min(100%, 460px); aspect-ratio: 1; padding: 18%; border-radius: 44px; background: var(--color-night); color: var(--color-night-ink); }
+.sym { width: 100%; height: auto; overflow: visible; }
+.sym-stroke { fill: none; stroke: currentColor; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
+.sym-dot { fill: var(--color-accent); }
+.sym-tile.v-tray { padding: 7%; background: var(--color-paper-2); color: var(--color-ink); }
+.sym-cell { fill: var(--color-paper-3); stroke: var(--color-rule); stroke-width: 1; }
+.sym-tile.v-orange { background: var(--color-accent); color: var(--color-on-accent); }
+.v-orange .sym-dot { fill: var(--c-paper); }
 
 .name-sec { padding-block: clamp(96px, 14vh, 160px); border-top: 1px solid var(--color-rule); }
 .name-diagram { display: grid; grid-template-columns: 3fr 4fr 1.4fr; gap: var(--space-lg); align-items: start; }
@@ -458,7 +463,6 @@ main:focus { outline: none; }
 .mark { display: grid; grid-template-columns: repeat(8, var(--bit)); gap: calc(var(--bit) * 0.2); }
 .mark .b { width: var(--bit); aspect-ratio: 1; }
 .mark i { display: block; width: 100%; height: 100%; border-radius: 22%; background: var(--color-paper-2); box-shadow: inset 0 0 0 1px var(--color-rule); }
-.mark .gap i { background: var(--color-paper); }
 .mark .ink i { background: var(--color-ink); box-shadow: none; }
 .mark .dot i { background: var(--color-accent); box-shadow: none; }
 .caps { position: absolute; left: 0; top: calc(100% + 28px); width: 100%; height: 1.5em; font: 400 var(--text-sm)/1.45 var(--font-mono); color: var(--color-ink-2); }
@@ -615,7 +619,7 @@ main:focus { outline: none; }
 }
 @media (prefers-color-scheme: dark) {
   /* tiles on the page colour need the raised paper in dark mode */
-  .rule, .mark .b:not(.ink, .dot, .gap) i, .promise-grid li, .summary li, .stops li, .choice .c-2, .mail-tile.m-3, .ft-u { background: var(--color-paper-3); }
+  .rule, .mark i, .promise-grid li, .summary li, .stops li, .choice .c-2, .mail-tile.m-3, .ft-u { background: var(--color-paper-3); }
   .pinstall .product-mark { box-shadow: none; }
 }
 
