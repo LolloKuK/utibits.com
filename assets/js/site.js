@@ -40,10 +40,10 @@
   // Hidden in the page until this script can run it.
   const demo = document.querySelector("[data-demo]");
   if (demo) {
-    demo.hidden = false;
+    demo.querySelector("[data-demo-ui]").hidden = false;
     const screen = demo.querySelector(".screen"), feed = demo.querySelector(".feed"), stop = demo.querySelector(".stop");
     const n = demo.querySelector("[data-demo-count]");
-    let count = 0, pull = 0, startY = null, busy = false, wheeling = false, quiet;
+    let count = 0, shown = false, pull = 0, startY = null, busy = false, wheeling = false, quiet;
     // A wheel gesture belongs to where it began: scrolling the page past the phone never gets caught in it.
     let lastWheel = -Infinity, ours = false;
     addEventListener("wheel", (e) => {
@@ -56,11 +56,13 @@
       stop.style.opacity = Math.min(1, pull / 90);
     };
     const release = () => {
-      if (pull > 40) {
+      demo.classList.add("told");
+      if (pull > 40 && !shown) {
         n.textContent = ++count;
         if (!still.matches) n.animate([{ transform: "translateY(-12px)", opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 450, easing: spring });
       }
       pull = 0;
+      shown = false;
       demo.classList.remove("holding");
       feed.style.transform = stop.style.opacity = "";
     };
@@ -102,6 +104,14 @@
       attempt();
     }, { passive: false });
     demo.querySelector("[data-demo-try]").addEventListener("click", attempt);
+    // The story plays once, when the phone comes in: the feed tries, JustOne. stops it, the second line appears.
+    // It does not count: only the visitor's own tries do.
+    if (!io || still.matches) demo.classList.add("told");
+    else new IntersectionObserver(([e], seen) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      setTimeout(() => { if (count || busy || startY !== null) return demo.classList.add("told"); shown = true; attempt(); }, 700);
+    }, { threshold: 0.4 }).observe(screen);
   }
 
   // Home, Punto.: the month of dots becomes days you can tick. Texts come from the page (data-*).
@@ -156,6 +166,21 @@
     });
   }
 
+  // The header takes the colour of the night band passing under it.
+  const nights = document.querySelectorAll(".jo-band, .end-band, .field-night");
+  if (header && nights.length) {
+    let due = false;
+    const tint = () => {
+      due = false;
+      const y = header.offsetHeight / 2;
+      root.classList.toggle("over-night", [...nights].some((s) => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; }));
+    };
+    const ask = () => { if (!due) { due = true; requestAnimationFrame(tint); } };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    tint();
+  }
+
   // Document index: the current section is the last heading above a line at a quarter of the screen.
   const toc = document.querySelector("[data-toc]");
   if (toc && io) {
@@ -197,7 +222,7 @@
   // Home lead: every bit has its own loose place, always the same, the cell of its own in a wider grid, clear
   // of the text, so bits never pile up on the way. Set as soon as the headline font is in (it sets the room left),
   // never waiting for GSAP.
-  const markEl = document.querySelector(".mark"), bits = markEl ? [...markEl.children] : [], COLS = 8; // as many as in .mark
+  const markEl = document.querySelector(".lead .mark"), bits = markEl ? [...markEl.children] : [], COLS = 8; // as many as in .mark
   const loosePlaces = () => {
     const box = (s) => document.querySelector(s).getBoundingClientRect();
     const lead = box(".lead"), stage = box(".stage"), h1 = box(".lead h1"), stacked = stage.bottom <= h1.top;
@@ -259,17 +284,16 @@
         .fromTo(svg.querySelectorAll(".fo"), { ...center, y: -60, scale: 0, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.6, ease: "bounce.out" }, "-=0.1");
     });
 
-    // About: the symbol draws itself, then the dot drops in. Strokes are measured in real units (pathLength
-    // is unreliable in Safari); the hidden start sits past the round cap, so no dot shows before the line.
-    document.querySelectorAll(".sym").forEach((svg) => {
-      if (!waiting(svg.querySelector(".sym-dot"))) return;
-      const tl = gsap.timeline({ delay: 0.2 });
-      svg.querySelectorAll(".sym-stroke").forEach((path, i) => {
-        const len = path.getTotalLength(), cap = parseFloat(getComputedStyle(path).strokeWidth);
-        tl.fromTo(path, { strokeDasharray: `${len} ${len + cap * 2}`, strokeDashoffset: len + cap }, { strokeDashoffset: 0, duration: i ? 0.6 : 1, ease: "power2.inOut" }, i ? "-=0.15" : 0);
-      });
-      tl.fromTo(svg.querySelector(".sym-dot"), { ...center, scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(3)" }, "-=0.05");
-    });
+    // About: the U of bits puts itself together once, the four orange ones last.
+    const tile = document.querySelector(".sym-tile");
+    if (tile && waiting(tile.querySelector(".b"))) {
+      const all = [...tile.querySelectorAll(".b")], late = all.filter((b) => b.matches(".dot")), first = all.filter((b) => !b.matches(".dot"));
+      const far = gsap.utils.random(-1, 1, 0.01, true), room = tile.offsetWidth * 0.12;
+      gsap.set(all, { animation: "none" });
+      gsap.timeline({ delay: 0.15 })
+        .fromTo(first, { xPercent: 0, yPercent: 0, x: () => far() * room, y: () => far() * room, rotation: () => far() * 90, scale: 0.6, opacity: 0 }, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 1.1, stagger: { amount: 0.5, from: "random" }, ease: "power3.inOut" })
+        .fromTo(late, { xPercent: 0, yPercent: 0, y: -room, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: { each: 0.06, from: "end" }, ease: "bounce.out" }, "-=0.2");
+    }
 
     // About: the parts of the name rise in, and the lines under them grow from the left.
     document.querySelectorAll(".name-part").forEach((part, i) => {
@@ -299,7 +323,7 @@
       gsap.fromTo(el.querySelectorAll(":scope > .w"), { opacity: dim }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: el, start: "top 75%", end: "bottom 45%", scrub: true } });
     });
 
-    // The seven rules (home, about): on wide screens the row slides sideways while CSS holds the section.
+    // The seven rules (about): on wide screens the row slides sideways while CSS holds the section.
     ScrollTrigger.addEventListener("refreshInit", layoutRules);
     gsap.matchMedia().add(wide.media, () => rules.forEach((scene) => {
       gsap.to(scene.querySelector(".track"), { x: () => -runOf(scene), ease: "none", scrollTrigger: { trigger: scene, start: () => "top " + holdAt(scene), end: () => "+=" + runOf(scene), scrub: 0.5, invalidateOnRefresh: true } });
@@ -333,7 +357,7 @@
     root.classList.remove("motion");
   }
 
-  // The home page: one scroll story per section.
+  // The home page: the bits of the lead come together with the scroll.
   function home(gsap) {
     // CSS holds each scene (site.css); a scene plays over the space it keeps free.
     const play = (scene, scrub) => ({ trigger: scene, start: () => "top " + (header ? header.offsetHeight : 0), end: () => "+=" + (scene.offsetHeight - scene.firstElementChild.offsetHeight), scrub, invalidateOnRefresh: true });
@@ -347,10 +371,11 @@
     const tl = gsap.timeline({ scrollTrigger: play(document.querySelector(".scene-lead"), 0.8) });
     loose.forEach((b, n) => tl.fromTo(b, from(bits.indexOf(b)), { ...home, duration: 1, ease: "power2.inOut" }, ((n * 11) % 24) * 0.012));
     dots.forEach((b, n) => tl.fromTo(b, from(bits.indexOf(b)), { ...home, duration: 0.35, ease: "bounce.out" }, 1.01 + (3 - n) * 0.03));
-    tl.fromTo(spare, { "--loose": 1 }, { "--loose": 0, duration: 0.3 }, 1.15)
+    tl.fromTo(spare, { "--loose": 1 }, { "--loose": 0, duration: 0.3 }, 0.9)
       .to(caps[0], { opacity: 0, duration: 0.1 }, 0.45).fromTo(caps[1], { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 0.55)
       .to(caps[1], { opacity: 0, duration: 0.1 }, 1.2).fromTo(caps[2], { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 1.3)
-      .to(".scroll-hint", { opacity: 0, duration: 0.2 }, 0);
+      .to(".scroll-hint", { opacity: 0, duration: 0.2 }, 0)
+      .to({}, { duration: 0.6 }); // the finished U holds for a while
 
     // The bits shy away from the pointer (mouse only).
     if (matchMedia("(hover: hover)").matches) {
@@ -366,28 +391,5 @@
         }
       }, { passive: true });
     }
-
-    // 3 · JustOne.: held still while the story plays on the phone.
-    const pin = document.querySelector(".jo-pin"), feed = pin.querySelector(".feed"), stop = pin.querySelector(".stop");
-    const steps = gsap.utils.toArray(".steps p");
-    gsap.set(steps, { opacity: 0, y: 30 });
-    gsap.set(steps[0], { opacity: 1, y: 0 });
-    gsap.set(stop, { opacity: 0 });
-    const story = gsap.timeline({ scrollTrigger: play(pin.parentElement, 0.6) });
-    const show = (i, at) => story.to(steps[i - 1], { opacity: 0, y: -30, duration: 0.2 }, at).to(steps[i], { opacity: 1, y: 0, duration: 0.25 }, at + 0.2);
-    show(1, 0.6);
-    story.to(feed, { yPercent: -12, duration: 1, ease: "power1.in" }, 0.6);
-    show(2, 1.6);
-    story.to(stop, { opacity: 1, duration: 0.2 }, 1.5)
-      .fromTo(stop.querySelector(".line"), { scaleX: 0 }, { scaleX: 1, duration: 0.3 }, 1.5)
-      .to(feed, { yPercent: 0, duration: 0.8, ease: "back.out(1.3)" }, 1.75);
-    show(3, 2.8);
-    story.to({}, { duration: 0.5 });
-
-    // 6 · Name: the two halves slide in from opposite sides and meet, then the dot drops.
-    gsap.timeline({ scrollTrigger: { trigger: ".name-big", start: "top 85%", end: "center 55%", scrub: 0.6 } })
-      .from(".name-row .uti", { xPercent: -60, opacity: 0 }, 0)
-      .from(".name-row .bits", { xPercent: 60, opacity: 0 }, 0)
-      .from(".name-row .sq", { y: -200, rotation: 90, opacity: 0, ease: "bounce.out" }, 0.5);
   }
 })();

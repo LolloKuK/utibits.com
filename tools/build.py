@@ -171,19 +171,9 @@ def family_trio():
             f'<div class="ft ft-p">{family_mark("punto")}<span>Punto.</span></div></div>')
 
 
-def symbol_art(variant="night"):
-    """About: the UTIBITS. symbol on a tile; site.js draws it in. Variant "tray" lines a tray of bits up with
-    the strokes (the cells sit on the two stems and the bottom of the U)."""
-    tray = ""
-    box = "28 16 136 158"
-    if variant == "tray":
-        box = "1 11 190 190"
-        tray = "".join(f'<rect class="sym-cell" x="{x - 15}" y="{y - 15}" width="30" height="30" rx="7"/>'
-                       for y in (30, 68, 106, 144, 182) for x in (20, 58, 96, 134, 172))
-    return (f'<div class="sym-tile v-{variant}" aria-hidden="true"><svg class="sym" viewBox="{box}">{tray}'
-            '<path class="sym-stroke" d="M58 46 V106 A38 38 0 0 0 96 144 H106"/>'
-            '<path class="sym-stroke" d="M134 46 V116"/>'
-            '<rect class="sym-dot" x="124" y="134" width="20" height="20" rx="3"/></svg></div>')
+def symbol_art():
+    """About: the U of bits on a tile; site.js puts it together once."""
+    return f'<div class="sym-tile" aria-hidden="true">{bit_mark()}</div>'
 
 
 def bubble():
@@ -437,7 +427,7 @@ def name_word(text, dot=False):
 
 
 def rules_track(lang):
-    """The seven rules as a sideways run of cards (home and about)."""
+    """The seven rules as a sideways run of cards (about)."""
     cards = "".join(
         f'<li class="rule"><span class="n">{i + 1:02d}</span><h3>{name}</h3><p>{text}</p><p class="q">{question}</p></li>'
         for i, (_, name, text, question) in enumerate(RULES[lang]))
@@ -486,10 +476,9 @@ def home(lang):
             manifesto="We make small tools. Each one does <em>one thing</em>, and does it well. They help you finish sooner, then let you go.",
             manifesto_label="What we do",
             jo_kind="Chrome extension",
-            steps=["Open a video.", "The feed wants the next one.", "JustOne. stops it.", "Watch one. Not the next."],
+            steps=["The feed wants the next one.", "JustOne. stops it."],
             jo_sub="Mouse wheel, touchpad, arrow keys, swipes, next buttons, autoscroll: every way to the next video is blocked.",
-            try_h="Try it.",
-            try_p="Drag, or use the wheel, inside the phone, as you would in a feed. JustOne. counts every scroll it saved you, like its popup does.",
+            try_p="Try it: drag, or use the wheel, inside the phone.",
             try_unit="scrolls avoided", try_btn="Try to scroll",
             rules_h="Seven rules, in every tool", rules_p="We decide the rules once and apply them everywhere. Every tool has to pass all seven.",
             rules_link="Read the seven rules",
@@ -498,9 +487,6 @@ def home(lang):
             days_tally="{n} days out of 28 · every day is a dot",
             reel_label="Try the next video", clip="Next video {n}", reel_hint="Try to open the next one.",
             reel_tally="Tries: {n} · stopped every time",
-            name_h="Uti, to use. Bits, small pieces.",
-            name_g1="uti · Latin for “to use”", name_g2="bits · small, useful pieces",
-            name_link="What the name means",
         )
     else:
         t = dict(
@@ -513,10 +499,9 @@ def home(lang):
             manifesto="Facciamo strumenti piccoli. Ognuno fa <em>una cosa sola</em>, e la fa bene. Ti aiutano a finire prima, poi ti lasciano andare.",
             manifesto_label="Cosa facciamo",
             jo_kind="Estensione per Chrome",
-            steps=["Apri un video.", "Il feed vuole il prossimo.", "JustOne. lo ferma.", "Guardane uno. Non il prossimo."],
+            steps=["Il feed vuole il prossimo.", "JustOne. lo ferma."],
             jo_sub="Rotella, touchpad, frecce, swipe, pulsanti avanti, scorrimento automatico: ogni strada per il prossimo video è bloccata.",
-            try_h="Prova tu.",
-            try_p="Trascina o usa la rotella dentro il telefono, come faresti con un feed. JustOne. conta ogni scroll che ti ha evitato, come fa nel suo popup.",
+            try_p="Prova tu: trascina o usa la rotella dentro il telefono.",
             try_unit="scroll evitati", try_btn="Prova a scorrere",
             rules_h="Sette regole, in ogni strumento", rules_p="Decidiamo le regole una volta e le applichiamo ovunque. Ogni strumento deve rispettarle tutte e sette.",
             rules_link="Leggi le sette regole",
@@ -525,16 +510,12 @@ def home(lang):
             days_tally="{n} giorni su 28 · ogni giorno è un punto",
             reel_label="Prova il video successivo", clip="Video successivo {n}", reel_hint="Prova ad aprire il prossimo.",
             reel_tally="Tentativi: {n} · sempre fermato",
-            name_h="Uti, usare. Bits, piccoli pezzi.",
-            name_g1="uti · in latino, “usare”", name_g2="bits · piccoli pezzi utili",
-            name_link="Cosa vuol dire il nome",
         )
     ui = UI[lang]
     j, pt = PRODUCTS[lang]["justone"], PRODUCTS[lang]["punto"]
     first, second = t["h1"].rstrip(".").split(". ", 1)
     h1 = f'{first}.<br>{second}<span class="sq"><span class="visually-hidden">.</span></span>'
     caps = "".join(f"<span>{c}</span>" for c in t["caps"])
-    steps = "".join(f"<p>{s}</p>" for s in t["steps"])
     marked = {1, 2, 3, 5, 6, 8, 9, 10, 12}  # the first days of a month of Punto.: most kept, a few missed
     days = "".join(f'<span{" class=on" if i in marked else ""}></span>' for i in range(1, 29))
     body = f"""<div class="scene scene-lead">
@@ -560,39 +541,6 @@ def home(lang):
 <section class="manifesto" aria-label="{t["manifesto_label"]}">
   <div class="container"><p data-words>{t["manifesto"]}</p></div>
 </section>
-
-<section class="jo-band" aria-labelledby="jo-title">
-  <div class="scene scene-jo">
-  <div class="container jo-pin">
-    <div>
-      <p class="eyebrow"><img src="{JUSTONE_ICON}" width="28" height="28" alt="">JustOne. · {t["jo_kind"]}</p>
-      <h2 class="visually-hidden" id="jo-title">JustOne.</h2>
-      <div class="steps big">{steps}</div>
-      <p class="jo-sub">{t["jo_sub"]}</p>
-    </div>
-    {feed_phone(PILL[lang])}
-  </div>
-  </div>
-  <div class="container jo-try" data-demo hidden>
-    {feed_phone(PILL[lang], ' data-demo-phone')}
-    <div>
-      <h2 class="big">{t["try_h"]}</h2>
-      <p>{t["try_p"]}</p>
-      <p class="count"><b data-demo-count>0</b><span>{t["try_unit"]}</span></p>
-      <button class="button" type="button" data-demo-try>{t["try_btn"]}</button>
-    </div>
-  </div>
-</section>
-
-<div class="scene scene-rules">
-<section class="rules-run" id="principles" aria-labelledby="rules-title">
-  <div class="container rules-head">
-    <h2 class="big" id="rules-title">{t["rules_h"]}</h2>
-    <div><p>{t["rules_p"]}</p><a class="link" href="{p}/about/#principles">{t["rules_link"]}</a></div>
-  </div>
-  {rules_track(lang)}
-</section>
-</div>
 
 <section class="bento-wrap" id="products" aria-labelledby="products-title">
   <div class="container">
@@ -620,11 +568,27 @@ def home(lang):
   </div>
 </section>
 
-<section class="name-big" id="name" aria-labelledby="name-title">
-  <h2 class="visually-hidden" id="name-title">{t["name_h"]}</h2>
-  <div class="name-row" aria-hidden="true"><span class="uti">UTI</span><span class="bits">BITS</span><span class="sq"></span></div>
-  <div class="gloss"><span>{t["name_g1"]}</span><span>{t["name_g2"]}</span></div>
-  <p class="name-link"><a class="link" href="{p}/about/#name">{t["name_link"]}</a></p>
+<section class="jo-band" aria-labelledby="jo-title" data-demo>
+  <div class="container jo-pin">
+    <div>
+      <p class="eyebrow"><img src="{JUSTONE_ICON}" width="28" height="28" alt="">JustOne. · {t["jo_kind"]}</p>
+      <h2 class="big steps" id="jo-title"><span>{t["steps"][0]}</span> <span>{t["steps"][1]}</span></h2>
+      <p class="jo-sub">{t["jo_sub"]}</p>
+      <div class="jo-try" data-demo-ui hidden>
+        <p>{t["try_p"]}</p>
+        <p class="count"><b data-demo-count>0</b><span>{t["try_unit"]}</span></p>
+        <button class="button" type="button" data-demo-try>{t["try_btn"]}</button>
+      </div>
+    </div>
+    {feed_phone(PILL[lang])}
+  </div>
+</section>
+
+<section class="rules-short" id="principles" aria-labelledby="rules-title">
+  <div class="container rules-head">
+    <h2 class="big" id="rules-title">{t["rules_h"]}</h2>
+    <div><p>{t["rules_p"]}</p><a class="link" href="{p}/about/#principles">{t["rules_link"]}</a></div>
+  </div>
 </section>
 
 {cta_band(lang)}"""

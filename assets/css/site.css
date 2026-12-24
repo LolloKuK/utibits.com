@@ -24,10 +24,13 @@ main:focus { outline: none; }
   background: color-mix(in srgb, var(--color-paper) 88%, transparent);
   -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
   border-bottom: 1px solid transparent;
-  transition: border-color var(--dur-long) var(--ease-out);
+  transition: border-color var(--dur-long) var(--ease-out), background-color var(--dur-long) var(--ease-out);
 }
 .site-header.scrolled { border-bottom-color: var(--color-rule); }
 .site-header .container { display: flex; align-items: center; height: var(--hdr); }
+/* Over a night band the header turns to night too (site.js). The nav only where it sits in the same row. */
+.over-night .site-header { --color-paper: var(--color-night); --color-ink: var(--color-night-ink); --color-rule: var(--color-night-rule); --color-focus: var(--color-night-ink); }
+@media (min-width: 40.0625rem) { .over-night .site-nav { --color-ink: var(--color-night-ink); --color-ink-2: var(--color-night-ink-2); --color-focus: var(--color-night-ink); } }
 .brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink); text-decoration: none; }
 .brand img { width: auto; height: 24px; }
 .site-nav { position: sticky; top: 0; z-index: calc(var(--z-sticky-nav) + 1); margin-top: calc(var(--hdr) * -1); pointer-events: none; }
@@ -134,7 +137,7 @@ main:focus { outline: none; }
 
 /* Waiting for GSAP: the inline script in <head> adds .motion, site.js removes it as soon as GSAP holds the
    pieces. If the scripts never run, the failsafe shows everything after 2.5 s. */
-.motion .trio .fam > *, .motion .sym-dot, .motion .sym-stroke { opacity: 0; animation: motion-failsafe 0s 2.5s forwards; }
+.motion .trio .fam > * { opacity: 0; animation: motion-failsafe 0s 2.5s forwards; }
 @keyframes motion-failsafe { to { opacity: 1; } }
 
 /* The night field: graphite in light mode, deeper in dark mode */
@@ -194,15 +197,10 @@ main:focus { outline: none; }
 .where-list .live .what::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; border-radius: 2px; background: var(--color-justone); }
 .where-list .live-p .what::before { border-radius: 50%; background: var(--color-punto); }
 
-/* About: the symbol on its tile */
-.sym-tile { display: grid; place-items: center; width: min(100%, 460px); aspect-ratio: 1; padding: 18%; border-radius: 44px; background: var(--color-night); color: var(--color-night-ink); }
-.sym { width: 100%; height: auto; overflow: visible; }
-.sym-stroke { fill: none; stroke: currentColor; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
-.sym-dot { fill: var(--color-accent); }
-.sym-tile.v-tray { padding: 7%; background: var(--color-paper-2); color: var(--color-ink); }
-.sym-cell { fill: var(--color-paper-3); stroke: var(--color-rule); stroke-width: 1; }
-.sym-tile.v-orange { background: var(--color-accent); color: var(--color-on-accent); }
-.v-orange .sym-dot { fill: var(--c-paper); }
+/* About: the U of bits on its tile, sized by the tile (8 bits and 7 gaps of 0.2) */
+.sym-tile { container-type: inline-size; display: grid; place-items: center; width: min(100%, 460px); aspect-ratio: 1; padding: 12%; border-radius: 44px; background: var(--color-night); --color-ink: var(--color-night-ink); --color-paper: var(--color-night); --color-rule: transparent; }
+.sym-tile .mark { --bit: calc(100cqw / 9.4); }
+.sym-tile .mark .b:not(.ink, .dot, .gap) i { background: var(--color-night-2); }
 
 .name-sec { padding-block: clamp(96px, 14vh, 160px); border-top: 1px solid var(--color-rule); }
 .name-diagram { display: grid; grid-template-columns: 3fr 4fr 1.4fr; gap: var(--space-lg); align-items: start; }
@@ -471,15 +469,14 @@ main:focus { outline: none; }
 .motion .mark:not(.loose) .b { opacity: 0; animation: motion-failsafe 0s 2.5s forwards; }
 .story .mark.loose i { position: relative; }
 .story .mark.loose .b:not(.ink, .dot) i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-ink); opacity: var(--loose, 1); }
-.story .caps span, .story .steps p { opacity: 0; }
-.story .caps span:first-child, .story .steps p:first-child { opacity: 1; }
+.story .caps span { opacity: 0; }
+.story .caps span:first-child { opacity: 1; }
 
 /* Scroll scenes: CSS holds the section still (sticky) while the space after it scrolls by. The space is there
    from the first paint, so nothing moves when GSAP arrives; GSAP only draws the progress. */
 .story .scene::after { content: ""; display: block; height: var(--run, 0px); }
 .story .scene > :first-child { position: sticky; top: var(--stick, var(--hdr)); }
 .story .scene-lead { --run: 130svh; }
-.story .scene-jo { --run: 220svh; }
 @media (min-width: 60.0625rem) { .story .scene-rules .track { overflow: visible; } }
 @media (max-width: 60rem) { .story .scene-rules > :first-child { position: static; } }
 
@@ -489,7 +486,7 @@ main:focus { outline: none; }
 /* Orange text this size is too pale on paper: the words stay ink, the orange goes under them */
 .manifesto em { font-style: normal; text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 0.09em; text-underline-offset: 0.14em; }
 
-/* 3 · JustOne. on the night band: the story plays on the phone while the band is pinned */
+/* 4 · JustOne. on the night band: the phone plays the story once, then it is yours to try (site.js) */
 .jo-band, .end-band { background: var(--color-night); color: var(--color-night-ink); }
 .jo-band .button, .end-band .button { background: var(--color-night-ink); color: var(--color-night); border-color: var(--color-night-ink); }
 .jo-band .button:hover, .end-band .button:hover { background: var(--color-night-ink-2); border-color: var(--color-night-ink-2); }
@@ -497,9 +494,10 @@ main:focus { outline: none; }
 .jo-pin { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2xl); min-height: calc(100svh - var(--hdr)); padding-block: var(--space-2xl); }
 .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-lg); font: 400 var(--text-sm)/1.45 var(--font-mono); color: var(--color-night-ink-2); }
 .eyebrow img { width: 28px; height: 28px; }
-.steps { position: relative; min-height: 2.2em; font-size: clamp(2.2rem, 5.2vw, 5rem); }
-.steps p { position: absolute; inset: 0 auto auto 0; opacity: 0; }
-.steps p:last-child { opacity: 1; color: var(--color-justone); }
+.steps { max-width: 13ch; font-size: clamp(2.2rem, 5.2vw, 5rem); }
+.steps span { display: block; }
+.steps span + span { margin-top: 0.15em; color: var(--color-justone); transition: opacity 0.4s var(--ease-out), transform 0.5s var(--ease-out); }
+.story .jo-band:not(.told) .steps span + span { opacity: 0; transform: translateY(0.3em); }
 .jo-sub { margin-top: var(--space-lg); max-width: 36ch; font-size: var(--text-lg); color: var(--color-night-ink-2); }
 .phone {
   position: relative; width: clamp(220px, 24vw, 320px); aspect-ratio: 9 / 19; padding: 12px; border-radius: 44px; background: var(--c-graphite);
@@ -525,19 +523,21 @@ main:focus { outline: none; }
 .jo-pin .stop { opacity: 1; }
 .story .jo-pin .stop { opacity: 0; }
 
-/* Try it: the phone resists a drag or the wheel, springs back and counts (site.js shows it) */
-.jo-try { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3xl); align-items: center; padding-block: var(--space-xl) clamp(96px, 16vh, 180px); }
-.jo-try h2 { font-size: clamp(2.2rem, 4.6vw, 4rem); margin-bottom: var(--space-md); }
-.jo-try p { max-width: 40ch; color: var(--color-night-ink-2); }
-.jo-try .screen { touch-action: none; cursor: grab; }
-.jo-try .feed { transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.jo-try .stop { transition: opacity 0.4s var(--ease-out) 0.45s; }
-.jo-try.holding .feed, .jo-try.holding .stop { transition: none; }
-.count { display: flex; align-items: baseline; gap: 14px; margin: var(--space-xl) 0 var(--space-lg); }
+/* Try it: the phone resists a drag or the wheel, springs back and counts */
+.jo-try { margin-top: var(--space-xl); }
+.jo-try > p:first-child { max-width: 40ch; }
+.jo-pin .screen { touch-action: none; cursor: grab; }
+.jo-pin .feed { transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.jo-pin .stop { transition: opacity 0.4s var(--ease-out) 0.45s; }
+.holding .feed, .holding .stop { transition: none; }
+.count { display: flex; align-items: baseline; gap: 14px; margin: var(--space-md) 0 var(--space-lg); }
 .count b { display: inline-block; font: 600 clamp(3.5rem, 8vw, 6.5rem)/1 var(--font-display); letter-spacing: -0.04em; color: var(--color-justone); font-variant-numeric: tabular-nums; }
 .count span { font: 400 var(--text-sm)/1.45 var(--font-mono); }
 
-/* 4 · seven rules: a sideways run of cards (pinned and scrubbed on wide screens, swiped on phones) */
+/* About · seven rules: a sideways run of cards (pinned and scrubbed on wide screens, swiped on phones).
+   The home page keeps the title, the sentence and the link. */
+.rules-short { padding-block: clamp(96px, 14vh, 160px); }
+.rules-short .rules-head { margin-bottom: 0; }
 .rules-run { --edge: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); padding-top: clamp(96px, 14vh, 160px); overflow: clip; }
 .rules-head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-lg); margin-bottom: var(--space-2xl); }
 .rules-head h2 { font-size: clamp(2.6rem, 6vw, 5.6rem); max-width: 12ch; }
@@ -557,7 +557,7 @@ main:focus { outline: none; }
 .rule:nth-child(3n) { background: var(--color-accent); color: var(--color-on-accent); }
 .rule:nth-child(3n) p { color: inherit; }
 
-/* 5 · products: uneven tiles, JustOne. in orange, Punto. in its terracotta, waiting */
+/* 3 · products: uneven tiles, JustOne. in orange, Punto. in its terracotta, waiting */
 .bento-wrap { padding-bottom: clamp(96px, 14vh, 160px); }
 .bento-wrap h2 { font-size: clamp(2.6rem, 6vw, 5.6rem); margin-bottom: var(--space-xl); }
 .bento { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; }
@@ -592,15 +592,7 @@ main:focus { outline: none; }
 .reel-cap { margin-top: var(--space-sm); font: 400 var(--text-sm)/1.45 var(--font-mono); }
 .bento-foot { margin-top: var(--space-xl); }
 
-/* 6 · the name: the two halves meet, the dot drops */
-.name-big { padding-block: clamp(80px, 14vh, 160px); border-top: 1px solid var(--color-rule); overflow: hidden; text-align: center; }
-.name-row { display: flex; justify-content: center; font: 600 clamp(4rem, 15vw, 15rem)/0.95 var(--font-display); letter-spacing: -0.045em; white-space: nowrap; }
-.name-row .bits { color: var(--color-accent-text); }
-.name-row .sq { align-self: flex-end; margin-bottom: 0.1em; }
-.name-big .gloss { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm) clamp(40px, 12vw, 200px); margin-top: var(--space-lg); padding-inline: var(--gutter); font: 400 var(--text-sm)/1.45 var(--font-mono); color: var(--color-ink-2); }
-.name-link { margin-top: var(--space-xl); }
-
-/* 7 · end (every page): the call to write, and symbol C on the right */
+/* 6 · end (every page): the call to write, and symbol C on the right */
 .end-band { padding-block: clamp(80px, 12vh, 140px); }
 .end-band .container { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xl); align-items: start; }
 .end-band .cmark { width: clamp(150px, 16vw, 230px); height: auto; margin-top: 0.8rem; }
@@ -613,12 +605,11 @@ main:focus { outline: none; }
   .stage { order: -1; justify-self: start; }
   .caps { display: none; }
   .jo-pin { grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--space-xl); }
-  .jo-pin .phone { order: -1; justify-self: center; width: min(42vw, 200px); }
-  .steps { min-height: 2.4em; font-size: clamp(1.8rem, 8vw, 2.6rem); }
+  .jo-pin .phone { order: -1; justify-self: center; width: min(48vw, 220px); }
+  .steps { font-size: clamp(2.2rem, 9vw, 3rem); }
   .jo-sub { font-size: var(--text-md); }
-  .jo-try { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .jo-try .phone { justify-self: center; width: min(60vw, 250px); }
   .rules-head { display: grid; }
+  .rule { min-height: 340px; }
   .bento { grid-template-columns: minmax(0, 1fr); }
   .tile { min-height: 460px; }
 }
