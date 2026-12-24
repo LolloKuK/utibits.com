@@ -735,7 +735,8 @@ def about(lang):
             rules_h="Seven rules, in every tool", rules_p="Every rule comes with a question. If the answer is no, the choice changes.",
             prom_h="What you can count on", prom_p="Few promises, always kept.",
             who_h="Who is behind it",
-            who="UTIBITS. was founded in November 2026 by Lorenzo Cuoco, who is also its developer.",
+            who="UTIBITS. was founded in November 2026",
+            who_by="by Lorenzo Cuoco, an independent software developer and Computer Science student at the University of Bologna.",
             who_p="We are small on purpose: the same person who builds the tools reads your emails. Our answers are signed “The UTIBITS. team”.",
         )
     else:
@@ -757,7 +758,8 @@ def about(lang):
             rules_h="Sette regole, in ogni strumento", rules_p="Ogni regola ha una domanda di controllo. Se la risposta è no, la scelta si cambia.",
             prom_h="Su cosa puoi contare", prom_p="Poche promesse, mantenute sempre.",
             who_h="Chi c'è dietro",
-            who="UTIBITS. è stato fondato a novembre 2026 da Lorenzo Cuoco, che ne è anche lo sviluppatore.",
+            who="UTIBITS. è stato fondato a novembre 2026",
+            who_by="da Lorenzo Cuoco, sviluppatore indipendente e studente di Informatica all'Università di Bologna.",
             who_p="Siamo piccoli per scelta: chi costruisce gli strumenti è anche chi legge le tue email. Le nostre risposte sono firmate “Il team UTIBITS.”",
         )
     parts = ""
@@ -812,6 +814,7 @@ def about(lang):
   <div class="container">
     <h2 class="kicker" id="who-title">{t["who_h"]}</h2>
     <p class="statement big" data-reveal>{t["who"]}</p>
+    <p class="who-by" data-reveal>{t["who_by"]}</p>
     <p class="who-p" data-reveal>{t["who_p"]}</p>
   </div>
 </section>

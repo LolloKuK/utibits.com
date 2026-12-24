@@ -236,7 +236,8 @@ main:focus { outline: none; }
 
 .who { padding-block: clamp(80px, 12vh, 140px); border-top: 1px solid var(--color-rule); }
 .statement { font-size: clamp(2rem, 4.4vw, 4rem); line-height: 1.02; max-width: 20ch; }
-.who-p { margin-top: var(--space-xl); max-width: 50ch; font-size: var(--text-lg); color: var(--color-ink-2); }
+.who-by { margin-top: var(--space-lg); max-width: 44ch; font-size: var(--text-xl); line-height: 1.4; }
+.who-p { margin-top: var(--space-lg); max-width: 50ch; font-size: var(--text-lg); color: var(--color-ink-2); }
 
 /* Contact: a message bubble types three bits and the full stop, once (CSS only: no script on this page) */
 .bubble { display: grid; place-items: center; width: min(100%, 440px); aspect-ratio: 1.3; padding: 0 17%; border-radius: 48px 48px 48px 10px; background: var(--color-night); color: var(--color-night-ink); }
