@@ -448,14 +448,14 @@ def rules_track(lang):
 
 def bit_mark():
     """Home hero: a tray of 8×8 bits. The U of the symbol in ink, 6×8, every square of it made of four bits; the
-    corner opposite the orange has three, in an L, for the curve; the square above the orange is empty like the others, the gap of the logo.
+    corner opposite the orange has three, in an L, for the curve; the right side runs down to the orange.
     Static here; site.js scatters them over the screen and lets the scroll put them back."""
     rows = ["kk..kk",
             "kk..kk",
             "kk..kk",
             "kk..kk",
-            "kk....",
-            "kk....",
+            "kk..kk",
+            "kk..kk",
             "kkkkoo",
             ".kkkoo"]
     cls = {"k": "b ink", "o": "b dot", ".": "b"}
